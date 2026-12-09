@@ -1,0 +1,263 @@
+@{
+    ViewBag.Title = "Register";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card split-layout">
+        
+        <!-- Left Side: Logo/Branding Banner -->
+        <div class="auth-logo-side" dir="ltr">
+            <div class="logo-backdrop-glow"></div>
+            <div class="logo-side-content">
+                <img src="~/Files/Images/logo-footer-1 (1).png" alt="Company Logo" class="logo-img-split" onerror="this.src='/Files/Images/logo-footer-1 (1).png'" />
+                <h2 class="branding-title">GBG</h2>
+                <p class="branding-text">Task & Employee Management Portal</p>
+                <div class="branding-badges">
+                    <span class="badge-item"><i class="bi bi-people-fill"></i> Admins, Managers & Employees</span>
+                    <span class="badge-item"><i class="bi bi-calendar-check-fill"></i> Task Assignment & Tracking</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Form Content -->
+        <div class="auth-form-side" dir="ltr">
+            <div class="auth-header-simple">
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join us and start managing your tasks efficiently</p>
+            </div>
+            
+            <div class="auth-body-content">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="auth-alert" id="authErrorAlert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@ViewBag.Error</span>
+                    </div>
+                }
+                
+                <!-- JS dynamic errors -->
+                <div class="auth-alert d-none" id="jsValidationAlert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span id="jsValidationErrorMsg"></span>
+                </div>
+
+                <form asp-action="Register" method="post" autocomplete="off" id="registerForm">
+                    <!-- Dual Grid: First Name & Last Name -->
+                    <div class="dual-grid">
+                        <div class="form-group-custom">
+                            <label for="FirstName">First Name</label>
+                            <div class="input-icon-wrapper">
+                                <input type="text" name="FirstName" id="FirstName" class="form-control-custom" placeholder="John" required />
+                                <i class="bi bi-person"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-group-custom">
+                            <label for="LastName">Last Name</label>
+                            <div class="input-icon-wrapper">
+                                <input type="text" name="LastName" id="LastName" class="form-control-custom" placeholder="Doe" />
+                                <i class="bi bi-person"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modern Role/Account Type Selector -->
+                    <div class="role-badge-container">
+                        <div class="role-badge-title">
+                            <i class="bi bi-person-badge"></i>
+                            <span>Account Type</span>
+                        </div>
+                        <div class="role-selector-flex" role="group" aria-label="Account Type">
+                            <div class="role-option active" id="roleEmployee" data-role="Employee" role="button" tabindex="0" aria-pressed="true">
+                                <i class="bi bi-tools"></i>
+                                <span>Employee</span>
+                            </div>
+                            <div class="role-option" id="roleManager" data-role="Manager" role="button" tabindex="0" aria-pressed="false">
+                                <i class="bi bi-briefcase-fill"></i>
+                                <span>Manager</span>
+                            </div>
+                        </div>
+                        <div class="role-helper-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span id="roleHelperText">Your email address must end with <strong>@@Employee</strong> (e.g., <span class="text-white-50">john@@Employee.com</span>)</span>
+                        </div>
+                    </div>
+
+                    <!-- Email Input -->
+                    <div class="form-group-custom">
+                        <label for="Email">Email Address</label>
+                        <div class="input-icon-wrapper">
+                            <input type="email" name="Email" id="Email" class="form-control-custom" placeholder="username@@Employee.com" required autocomplete="new-email" />
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                    </div>
+
+                    <!-- Password Inputs in Dual Grid -->
+                    <div class="dual-grid">
+                        <div class="form-group-custom">
+                            <label for="Password">Password</label>
+                            <div class="input-icon-wrapper">
+                                <input type="password" name="Password" id="Password" class="form-control-custom" placeholder="••••••••" required autocomplete="new-password" />
+                                <i class="bi bi-lock"></i>
+                                <button type="button" class="btn-toggle-password" id="togglePasswordBtn1" tabindex="-1" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye" id="togglePasswordIcon1"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group-custom">
+                            <label for="ConfirmPassword">Confirm Password</label>
+                            <div class="input-icon-wrapper">
+                                <input type="password" name="ConfirmPassword" id="ConfirmPassword" class="form-control-custom" placeholder="••••••••" required />
+                                <i class="bi bi-shield-lock"></i>
+                                <button type="button" class="btn-toggle-password" id="togglePasswordBtn2" tabindex="-1" aria-label="Toggle confirm password visibility">
+                                    <i class="bi bi-eye" id="togglePasswordIcon2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button and Navigation -->
+                    <div class="d-flex flex-column gap-3 mt-4">
+                        <button type="submit" class="auth-btn-primary">
+                            <span>Create Account</span>
+                            <i class="bi bi-person-plus-fill"></i>
+                        </button>
+                        
+                        <div class="text-center mt-2">
+                            <span class="text-muted">Already have an account? </span>
+                            <a asp-action="Login" asp-controller="User" class="text-accent-link">Log In</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="auth-footer mt-2" dir="ltr" style="background: none; border-top: none; padding: 0; text-align: center; margin-top: 15px !important;">
+                &copy; Global Brands Group (GBG) - @DateTime.Now.Year. All rights reserved.
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const roleEmployee = document.getElementById("roleEmployee");
+            const roleManager = document.getElementById("roleManager");
+            const roleHelperText = document.getElementById("roleHelperText");
+            const emailInput = document.getElementById("Email");
+            
+            const jsValidationAlert = document.getElementById("jsValidationAlert");
+            const jsValidationErrorMsg = document.getElementById("jsValidationErrorMsg");
+            const authErrorAlert = document.getElementById("authErrorAlert");
+            
+            // Password Inputs and Buttons
+            const togglePasswordBtn1 = document.getElementById("togglePasswordBtn1");
+            const passwordInput1 = document.getElementById("Password");
+            const togglePasswordIcon1 = document.getElementById("togglePasswordIcon1");
+            
+            const togglePasswordBtn2 = document.getElementById("togglePasswordBtn2");
+            const passwordInput2 = document.getElementById("ConfirmPassword");
+            const togglePasswordIcon2 = document.getElementById("togglePasswordIcon2");
+
+            // Role selection handlers
+            function selectRole(selectedRole) {
+                if (selectedRole === "Employee") {
+                    roleEmployee.classList.add("active");
+                    roleEmployee.setAttribute("aria-pressed", "true");
+                    roleManager.classList.remove("active");
+                    roleManager.setAttribute("aria-pressed", "false");
+                    emailInput.placeholder = "username@@Employee.com";
+                    roleHelperText.innerHTML = "Your email address must end with <strong>@@Employee</strong> (e.g., <span class='text-white-50'>john@@Employee.com</span>)";
+                } else {
+                    roleManager.classList.add("active");
+                    roleManager.setAttribute("aria-pressed", "true");
+                    roleEmployee.classList.remove("active");
+                    roleEmployee.setAttribute("aria-pressed", "false");
+                    emailInput.placeholder = "username@@Manager.com";
+                    roleHelperText.innerHTML = "Your email address must end with <strong>@@Manager</strong> (e.g., <span class='text-white-50'>manager@@Manager.com</span>)";
+                }
+                
+                // Hide validation alerts on change
+                jsValidationAlert.classList.add("d-none");
+            }
+
+            roleEmployee.addEventListener("click", () => selectRole("Employee"));
+            roleManager.addEventListener("click", () => selectRole("Manager"));
+
+            [roleEmployee, roleManager].forEach((el) => {
+                el.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        selectRole(el.getAttribute("data-role"));
+                    }
+                });
+            });
+
+            // Toggle Password 1
+            if (togglePasswordBtn1 && passwordInput1) {
+                togglePasswordBtn1.addEventListener("click", function() {
+                    const type = passwordInput1.getAttribute("type") === "password" ? "text" : "password";
+                    passwordInput1.setAttribute("type", type);
+                    togglePasswordIcon1.className = type === "text" ? "bi bi-eye-slash" : "bi bi-eye";
+                });
+            }
+
+            // Toggle Password 2
+            if (togglePasswordBtn2 && passwordInput2) {
+                togglePasswordBtn2.addEventListener("click", function() {
+                    const type = passwordInput2.getAttribute("type") === "password" ? "text" : "password";
+                    passwordInput2.setAttribute("type", type);
+                    togglePasswordIcon2.className = type === "text" ? "bi bi-eye-slash" : "bi bi-eye";
+                });
+            }
+
+            // Form Submit Interceptor & Live Validation
+            const registerForm = document.getElementById("registerForm");
+            registerForm.addEventListener("submit", function(e) {
+                // Clear alerts
+                jsValidationAlert.classList.add("d-none");
+                if (authErrorAlert) authErrorAlert.classList.add("d-none");
+
+                const emailVal = emailInput.value.trim();
+                const activeRole = document.querySelector(".role-option.active").getAttribute("data-role");
+                
+                // Validate Email Suffix matching selected Role
+                if (!emailVal.toLowerCase().includes("@@" + activeRole.toLowerCase())) {
+                    e.preventDefault();
+                    
+                    jsValidationErrorMsg.innerHTML = `Error: To register as an <strong>${activeRole}</strong>, your email address must end with <strong>@@${activeRole}</strong><br>(e.g., user@@${activeRole}.com)`;
+                    
+                    jsValidationAlert.classList.remove("d-none");
+                    
+                    // Shake effect & ensure alert is in view
+                    jsValidationAlert.style.animation = "none";
+                    setTimeout(() => {
+                        jsValidationAlert.style.animation = "shake 0.5s ease-in-out";
+                    }, 10);
+                    jsValidationAlert.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    
+                    return false;
+                }
+
+                // Validate Password Matches
+                if (passwordInput1.value !== passwordInput2.value) {
+                    e.preventDefault();
+                    jsValidationErrorMsg.innerHTML = "Error: The two passwords entered do not match!";
+                    jsValidationAlert.classList.remove("d-none");
+                    
+                    // Shake effect & ensure alert is in view
+                    jsValidationAlert.style.animation = "none";
+                    setTimeout(() => {
+                        jsValidationAlert.style.animation = "shake 0.5s ease-in-out";
+                    }, 10);
+                    jsValidationAlert.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    
+                    return false;
+                }
+            });
+        });
+    </script>
+}

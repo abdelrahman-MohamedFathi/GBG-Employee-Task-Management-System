@@ -1,0 +1,30 @@
+<!-- Shared Confirmation Modal -->
+<div class="modal fade" id="gbgConfirmModal" tabindex="-1" aria-labelledby="gbgConfirmModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm-custom">
+        <div class="modal-content gbg-modal-content">
+            <div class="modal-header gbg-modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="gbg-modal-icon" id="gbgConfirmModalIcon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </span>
+                    <h5 class="modal-title fw-semibold mb-0" id="gbgConfirmModalTitle">Confirm Action</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body gbg-modal-body">
+                <p class="mb-0" id="gbgConfirmModalMessage">Are you sure you want to proceed with this action?</p>
+            </div>
+            <div class="modal-footer gbg-modal-footer">
+                <button type="button" class="gbg-btn gbg-btn-secondary" data-bs-dismiss="modal" id="gbgConfirmCancelBtn">
+                    Cancel
+                </button>
+                <button type="button" class="gbg-btn gbg-btn-danger" id="gbgConfirmOkBtn">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Global Toast Container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3 gbg-toast-container" id="gbgToastContainer" aria-live="polite" aria-atomic="true"></div>

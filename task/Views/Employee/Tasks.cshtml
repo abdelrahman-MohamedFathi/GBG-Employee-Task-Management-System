@@ -1,0 +1,287 @@
+@model IEnumerable<AssignTask>
+
+@{
+    var firstTask = Model.FirstOrDefault();
+    var currentUrl = NavContext.GetCurrentLocalUrl(Context.Request, User);
+    var backUrl = NavContext.ResolveReturnUrl(
+        User,
+        ViewBag.ReturnUrl as string,
+        Context.Request.Path,
+        Url.Action("Index", "Employee"));
+}
+
+<style>
+    .tasks-header {
+        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 6px solid var(--gbg-red);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        padding: 24px 28px;
+        margin-bottom: 24px;
+    }
+
+    .tasks-header::after {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .tasks-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .premium-table-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+    }
+
+    .premium-table {
+        color: var(--text-primary);
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text-primary);
+        --bs-table-hover-bg: var(--bg-hover);
+        --bs-table-hover-color: var(--text-primary);
+    }
+
+    .premium-table thead {
+        background: #18181b;
+        color: #fff;
+    }
+
+    body.dark-mode .premium-table thead {
+        background: #111114;
+    }
+
+    .premium-table th {
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        padding: 14px 16px;
+        border: none;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .premium-table td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+
+    .premium-table tr:last-child td { border-bottom: none; }
+
+    .premium-table tbody tr {
+        transition: background 0.18s;
+    }
+
+    .premium-table tbody tr:hover {
+        background: var(--bg-hover) !important;
+    }
+
+    /* Task ID chip */
+    .task-id-chip {
+        background: var(--gbg-red-soft);
+        color: var(--gbg-red-text);
+        border: 1px solid var(--gbg-red-border);
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+        display: inline-block;
+    }
+
+    /* Readonly text look */
+    .field-display {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 0.87rem;
+        color: var(--text-secondary);
+        display: block;
+        width: 100%;
+    }
+
+    .desc-display {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 0.87rem;
+        color: var(--text-secondary);
+        resize: none;
+        overflow: auto;
+        width: 100%;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .status-completed  { background: var(--status-success-bg); color: var(--status-success-text); border: 1px solid var(--status-success-border); }
+    .status-in-progress{ background: var(--status-info-bg); color: var(--status-info-text); border: 1px solid var(--status-info-border); }
+    .status-pending    { background: var(--status-warning-bg); color: var(--status-warning-text); border: 1px solid var(--status-warning-border); }
+
+    .btn-edit-task {
+        background: var(--status-warning-bg);
+        color: var(--status-warning-text);
+        border: 1px solid var(--status-warning-border);
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-edit-task:hover {
+        filter: brightness(0.96);
+        color: var(--status-warning-text);
+        transform: translateY(-1px);
+    }
+
+    .btn-back {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 9px 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+</style>
+
+<div class="container mt-4">
+
+    @if (firstTask == null)
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-3 text-secondary d-block mb-3"></i>
+            <h4 class="text-danger fw-bold">No Tasks Found</h4>
+            <p class="text-muted">This employee has no tasks assigned yet.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Header -->
+        <div class="tasks-header">
+            <div class="d-flex align-items-center gap-4 flex-wrap">
+                <img src="@(string.IsNullOrEmpty(firstTask.Employee?.ImagePath)
+                                ? Url.Content("~/Files/Images/DefaultEmployee.jpg")
+                                : Url.Content("~/" + firstTask.Employee.ImagePath.Replace("\\","/")))"
+                     class="tasks-avatar"
+                     alt="Employee"
+                     onerror="this.src='/Files/Images/DefaultEmployee.jpg'" />
+                <div>
+                    <p class="mb-0 text-white-50 small text-uppercase fw-semibold letter-spacing-1">Tasks for</p>
+                    <h2 class="fw-bold mb-1">@firstTask.Employee?.FullName</h2>
+                    <span class="gbg-banner-chip">
+                        <i class="bi bi-list-task"></i>
+                        <span>@Model.Count() Tasks</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Table -->
+        <div class="premium-table-card">
+            <form asp-action="Tasks" method="post">
+                <div class="table-responsive">
+                    <table class="table premium-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="bi bi-hash me-1"></i> ID</th>
+                                <th><i class="bi bi-card-text me-1"></i> Title</th>
+                                <th><i class="bi bi-text-paragraph me-1"></i> Description</th>
+                                <th><i class="bi bi-flag me-1"></i> Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var statusClass = item.Status?.ToLower() == "completed" ? "status-completed"
+                                                : item.Status?.ToLower() == "in progress" ? "status-in-progress"
+                                                : "status-pending";
+                                <tr>
+                                    <td>
+                                        <span class="task-id-chip">#@item.AssignTaskId</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-dark">@item.Title</span>
+                                    </td>
+                                    <td style="max-width:240px;">
+                                        <span class="field-display" style="max-height:70px;overflow:auto;display:block;">
+                                            @item.Description
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge @statusClass">@item.Status</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-controller="Employee" asp-action="EditTask" asp-route-id="@item.AssignTaskId" asp-route-returnUrl="@currentUrl"
+                                           class="btn-edit-task">
+                                            <i class="bi bi-pencil-fill"></i> Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+    }
+
+    <!-- Back button -->
+    <div class="d-flex justify-content-center my-4">
+        <a href="@backUrl" class="btn-back">
+            <i class="bi bi-arrow-left-circle-fill"></i> Back
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}

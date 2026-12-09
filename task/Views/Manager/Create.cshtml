@@ -1,0 +1,137 @@
+﻿@using DAL.Models
+@model Employee
+
+@{
+    ViewData["Title"] = "Create Manager";
+    var backUrl = NavContext.ResolveReturnUrl(
+        User,
+        ViewBag.ReturnUrl as string,
+        Context.Request.Path,
+        Url.Action("Index", "Manager"));
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Header Banner -->
+            <div class="admin-banner">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="gbg-banner-icon">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <h1 class="admin-banner-title mb-1">Create Manager</h1>
+                        <p class="admin-banner-sub">Add a new department manager and link their organizational profile.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="gbg-form-card">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <form id="createForm" enctype="multipart/form-data">
+                    <div class="gbg-form-section-title">
+                        <i class="bi bi-person"></i>
+                        <span>Manager Information</span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="gbg-form-label">
+                                <i class="bi bi-person-fill"></i>
+                                <span>First Name</span>
+                            </label>
+                            <input asp-for="FirstName" class="gbg-form-control" placeholder="e.g. Omar" />
+                            <span asp-validation-for="FirstName" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="gbg-form-label">
+                                <i class="bi bi-person-fill"></i>
+                                <span>Last Name</span>
+                            </label>
+                            <input asp-for="LastName" class="gbg-form-control" placeholder="e.g. Ali" />
+                            <span asp-validation-for="LastName" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Salary" class="gbg-form-label">
+                                <i class="bi bi-wallet2"></i>
+                                <span>Salary (EGP)</span>
+                            </label>
+                            <input asp-for="Salary" class="gbg-form-control" placeholder="e.g. 25000" />
+                            <span asp-validation-for="Salary" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DepartmentId" class="gbg-form-label">
+                                <i class="bi bi-building"></i>
+                                <span>Department</span>
+                            </label>
+                            <select asp-items="ViewBag._Departments" asp-for="DepartmentId" class="gbg-form-control form-select"></select>
+                        </div>
+                    </div>
+
+                    <div id="createResult" class="mt-3"></div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top" style="border-color: var(--border-color) !important;">
+                        <a href="@backUrl" class="gbg-btn gbg-btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            <span>Back</span>
+                        </a>
+                        <button type="submit" class="gbg-btn gbg-btn-primary">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Create Manager</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+            function showResult(isSuccess, message) {
+                var alertClass = isSuccess ? 'gbg-alert gbg-alert-success' : 'gbg-alert gbg-alert-danger';
+                var iconClass = isSuccess ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+                var $alert = $('<div>', { 'class': alertClass, role: 'alert' })
+                    .append($('<i>', { 'class': 'bi ' + iconClass }))
+                    .append($('<span>').text(message));
+                $("#createResult").empty().append($alert);
+            }
+
+            $("#createForm").submit(function (e) {
+                e.preventDefault();
+                if (!$(this).valid()) return;
+
+                var formData = new FormData(this);
+                var $btn = $(this).find('button[type="submit"]');
+                $btn.prop('disabled', true);
+
+                $.ajax({
+                    url: '@Url.Action("Create", "Manager")',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        showResult(Boolean(response && response.success), (response && response.message) || 'Operation completed.');
+                        if (response && response.success) {
+                            $("#createForm")[0].reset();
+                        }
+                    },
+                    error: function () {
+                        showResult(false, 'Server error! Failed to create manager.');
+                    },
+                    complete: function () {
+                        $btn.prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

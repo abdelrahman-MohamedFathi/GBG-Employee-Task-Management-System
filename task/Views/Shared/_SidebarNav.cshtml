@@ -1,0 +1,237 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = isAuthenticated && User.IsInRole("Admin");
+    var isManager = isAuthenticated && User.IsInRole("Manager");
+    var isEmployee = isAuthenticated && User.IsInRole("Employee");
+
+    string roleLabel = isAdmin ? "Administrator"
+                     : isManager ? "Manager"
+                     : isEmployee ? "Employee"
+                     : "Guest";
+
+    bool IsActive(string controller, params string[] actions)
+    {
+        if (!string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (actions == null || actions.Length == 0)
+            return true;
+
+        return actions.Any(a => string.Equals(currentAction, a, StringComparison.OrdinalIgnoreCase));
+    }
+}
+
+<aside class="app-sidebar" id="appSidebar" aria-label="Primary Navigation">
+    <!-- Brand Header -->
+    <div class="sidebar-brand">
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="sidebar-brand-link">
+            <img src="~/Files/Images/logo-footer-1 (1).png" alt="Global Brands Group" class="sidebar-logo" />
+            <div class="sidebar-brand-meta">
+                <span class="sidebar-brand-name">GBG Portal</span>
+                <span class="sidebar-brand-sub">Task Management</span>
+            </div>
+        </a>
+        <button type="button" class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn" aria-label="Close navigation">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Navigation Sections -->
+    <nav class="sidebar-nav">
+        @if (isAuthenticated)
+        {
+            @if (isAdmin)
+            {
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">Overview</div>
+                    <ul class="sidebar-menu">
+                        <li>
+                            <a class="sidebar-link @(IsActive("Home", "Index") ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-grid-1x2"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">Organization</div>
+                    <ul class="sidebar-menu">
+                        <li>
+                            <a class="sidebar-link @(IsActive("Employee", "Index", "Create", "Edit", "ViewDepartment", "Tasks", "EditTask") ? "active" : "")"
+                               asp-area="" asp-controller="Employee" asp-action="Index">
+                                <i class="bi bi-people"></i>
+                                <span>Employees</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(IsActive("Manager", "Index", "Create", "ViewEmployees") ? "active" : "")"
+                               asp-area="" asp-controller="Manager" asp-action="Index">
+                                <i class="bi bi-person-badge"></i>
+                                <span>Managers</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(IsActive("Department") ? "active" : "")"
+                               asp-area="" asp-controller="Department" asp-action="Index">
+                                <i class="bi bi-building"></i>
+                                <span>Departments</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">Operations</div>
+                    <ul class="sidebar-menu">
+                        <li>
+                            <a class="sidebar-link @(IsActive("AssignTask") ? "active" : "")"
+                               asp-area="" asp-controller="AssignTask" asp-action="Index">
+                                <i class="bi bi-check2-square"></i>
+                                <span>All Tasks</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(IsActive("ActivityLog") ? "active" : "")"
+                               asp-area="" asp-controller="ActivityLog" asp-action="Index">
+                                <i class="bi bi-clock-history"></i>
+                                <span>Activity Logs</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else if (isManager)
+            {
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">Manager Workspace</div>
+                    <ul class="sidebar-menu">
+                        <li>
+                            <a class="sidebar-link @(IsActive("Manager", "MyProfile", "ViewEmployees") || IsActive("AssignTask") || IsActive("Employee", "Tasks", "EditTask") ? "active" : "")"
+                               asp-area="" asp-controller="Manager" asp-action="MyProfile">
+                                <i class="bi bi-speedometer2"></i>
+                                <span>Manager Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(IsActive("Home", "Index") ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else if (isEmployee)
+            {
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">Employee Workspace</div>
+                    <ul class="sidebar-menu">
+                        <li>
+                            <a class="sidebar-link @(IsActive("Employee", "MyProfile", "Tasks", "EditTask") ? "active" : "")"
+                               asp-area="" asp-controller="Employee" asp-action="MyProfile">
+                                <i class="bi bi-person-workspace"></i>
+                                <span>My Profile &amp; Tasks</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(IsActive("Home", "Index") ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">Workspace</div>
+                    <ul class="sidebar-menu">
+                        <li>
+                            <a class="sidebar-link @(IsActive("Home", "Index") ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            }
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Information</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a class="sidebar-link @(IsActive("Home", "Privacy") ? "active" : "")"
+                           asp-area="" asp-controller="Home" asp-action="Privacy">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Privacy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        }
+        else
+        {
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">General</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a class="sidebar-link @(IsActive("Home", "Index") ? "active" : "")"
+                           asp-area="" asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-house"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="sidebar-link @(IsActive("Home", "Privacy") ? "active" : "")"
+                           asp-area="" asp-controller="Home" asp-action="Privacy">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Privacy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Account</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a class="sidebar-link" asp-area="" asp-controller="User" asp-action="Login">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Log In</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="sidebar-link" asp-area="" asp-controller="User" asp-action="Register">
+                            <i class="bi bi-person-plus"></i>
+                            <span>Register</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        }
+    </nav>
+
+    <!-- Sidebar Footer: User Identity Summary -->
+    @if (isAuthenticated)
+    {
+        <div class="sidebar-footer">
+            <div class="sidebar-user-card">
+                <img src="~/Files/Images/man.png" alt="User avatar" class="sidebar-user-avatar" />
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" title="@User.Identity?.Name">@User.Identity?.Name</div>
+                    <div class="sidebar-user-role">@roleLabel</div>
+                </div>
+                <a asp-area="" asp-controller="User" asp-action="Logout" class="sidebar-logout-icon" title="Logout" aria-label="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    }
+</aside>

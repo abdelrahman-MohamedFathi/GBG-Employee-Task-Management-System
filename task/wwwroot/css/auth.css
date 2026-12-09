@@ -1,0 +1,723 @@
+/*
+ * Auth Styles (Login & Register Modern UI)
+ * Fully responsive, premium glassmorphism, dynamic transitions, and modern inputs.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --brand-red: #D4212F;
+    --brand-red-hover: #b01b26;
+    --brand-grey: #5A5A5B;
+    --brand-grey-hover: #484849;
+    --primary-grad: linear-gradient(135deg, #D4212F 0%, #8a131a 100%);
+    --primary-grad-hover: linear-gradient(135deg, #b01b26 0%, #6e0b10 100%);
+    --bg-dark-grad: radial-gradient(circle at 0% 0%, #1c1c1e 0%, #0b0b0c 100%);
+    --glass-bg: rgba(255, 255, 255, 0.02);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    --text-primary: #f3f4f6;
+    --text-muted: #a1a1aa;
+    --text-accent: #fca5a5;
+    /* warm rose/light red accent */
+    --accent-red: #ef4444;
+}
+
+body.auth-body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg-dark-grad);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Background floating bubbles (re-colored to corporate warm red/neutral grey) */
+.auth-bg-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.12;
+}
+
+.shape-1 {
+    width: 400px;
+    height: 400px;
+    background: var(--brand-red);
+    top: -100px;
+    right: -50px;
+    animation: float1 25s infinite alternate ease-in-out;
+}
+
+.shape-2 {
+    width: 350px;
+    height: 350px;
+    background: var(--brand-grey);
+    bottom: -50px;
+    left: -50px;
+    animation: float2 20s infinite alternate ease-in-out;
+}
+
+.shape-3 {
+    width: 250px;
+    height: 250px;
+    background: #e11d48;
+    top: 40%;
+    left: 45%;
+    animation: float3 30s infinite alternate ease-in-out;
+}
+
+@keyframes float1 {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate(-80px, 50px) scale(1.2);
+    }
+}
+
+@keyframes float2 {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate(60px, -60px) scale(1.1);
+    }
+}
+
+@keyframes float3 {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate(-30px, -30px) scale(1.3);
+    }
+}
+
+/* Container & Wrapper */
+.auth-wrapper {
+    width: 100%;
+    max-width: 1000px;
+    padding: 20px;
+    z-index: 10;
+    position: relative;
+    margin: auto;
+}
+
+/* Glassmorphism Card */
+.auth-card {
+    background: rgba(255, 255, 255, 0.02) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 24px !important;
+    box-shadow: var(--glass-shadow);
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.auth-card.split-layout {
+    display: grid !important;
+    grid-template-columns: 1fr 1.25fr !important;
+    direction: ltr !important;
+    border-radius: 28px !important;
+}
+
+/* Logo/Branding Side (Left Side) */
+.auth-logo-side {
+    position: relative;
+    padding: 45px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 20% 30%, rgba(212, 33, 47, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 80% 70%, rgba(90, 90, 91, 0.2) 0%, transparent 70%),
+                rgba(15, 15, 17, 0.65) !important;
+    border-right: 1px solid var(--glass-border) !important;
+}
+
+.logo-backdrop-glow {
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    background: var(--brand-red);
+    filter: blur(80px);
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.logo-side-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.logo-img-split {
+    height: 100px !important;
+    width: auto !important;
+    max-width: 90% !important;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 24px rgba(212, 33, 47, 0.35));
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.logo-img-split:hover {
+    transform: scale(1.06) rotate(-2deg);
+}
+
+.branding-title {
+    font-size: 2.0rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 2px;
+    margin: 2px 0 0 0;
+    background: linear-gradient(135deg, #ffffff 30%, #fca5a5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.branding-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    max-width: 280px;
+    margin: 0;
+    font-weight: 400;
+}
+
+.branding-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-top: 10px;
+    align-items: center;
+}
+
+.badge-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    width: fit-content;
+}
+
+.badge-item:hover {
+    background: rgba(212, 33, 47, 0.08);
+    border-color: rgba(212, 33, 47, 0.3);
+    transform: translateY(-2px);
+}
+
+.badge-item i {
+    color: var(--text-accent);
+}
+
+/* Form Side (Right Side) */
+.auth-form-side {
+    padding: 40px 35px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(10, 10, 12, 0.4) !important;
+}
+
+.auth-header-simple {
+    margin-bottom: 20px;
+}
+
+.auth-header-simple .auth-title {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 0;
+    margin-bottom: 4px;
+}
+
+.auth-header-simple .auth-subtitle {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* Form Styles */
+.form-group-custom {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.form-group-custom label {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+    transition: color 0.3s ease;
+}
+
+.input-icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon-wrapper i.bi-envelope,
+.input-icon-wrapper i.bi-lock,
+.input-icon-wrapper i.bi-person,
+.input-icon-wrapper i.bi-shield-lock {
+    position: absolute;
+    left: 16px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    pointer-events: none;
+    transition: color 0.3s ease;
+    z-index: 5;
+}
+
+/* Symmetrical padding for LTR: left 48px for icon, right 48px for toggle password */
+.form-control-custom {
+    width: 100%;
+    height: 52px;
+    padding: 10px 48px 10px 48px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 12px !important;
+    color: var(--text-primary) !important;
+    font-size: 0.95rem;
+    font-weight: 400;
+    z-index: 1;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.form-control-custom::placeholder {
+    color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.form-control-custom:focus {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(212, 33, 47, 0.6) !important;
+    /* Brand-red focused border */
+    box-shadow: 0 0 0 4px rgba(212, 33, 47, 0.15) !important;
+    /* Brand-red glow */
+    outline: none;
+}
+
+.form-control-custom:focus+i {
+    color: var(--brand-red);
+}
+
+.form-group-custom:focus-within label {
+    color: var(--text-accent);
+}
+
+/* Password Toggle Button Fix (added explicit width, height, cursor area, pointer events, and high z-index) */
+.btn-toggle-password {
+    position: absolute;
+    right: 16px;
+    background: none !important;
+    border: none !important;
+    color: var(--text-muted) !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    z-index: 10 !important;
+    /* Overlays on top of the input text field */
+    pointer-events: auto !important;
+    /* Ensure it is clickable */
+    transition: color 0.2s ease, transform 0.2s ease !important;
+}
+
+.btn-toggle-password:hover {
+    color: var(--text-primary) !important;
+    transform: scale(1.1);
+}
+
+.btn-toggle-password:active {
+    transform: scale(0.9);
+}
+
+/* Action Buttons */
+.auth-btn-primary {
+    background: var(--primary-grad) !important;
+    border: none !important;
+    border-radius: 12px !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 1rem;
+    height: 52px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(212, 33, 47, 0.25);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.auth-btn-primary:hover {
+    background: var(--primary-grad-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 33, 47, 0.4);
+}
+
+.auth-btn-primary:active {
+    transform: translateY(0);
+}
+
+.auth-btn-secondary {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 12px !important;
+    color: var(--text-primary) !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem;
+    height: 52px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: all 0.3s ease !important;
+}
+
+.auth-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Errors & Alert system */
+.auth-alert {
+    background: rgba(212, 33, 47, 0.12) !important;
+    border: 1px solid rgba(212, 33, 47, 0.3) !important;
+    color: #fca5a5 !important;
+    border-radius: 12px !important;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20%,
+    60% {
+        transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+        transform: translateX(6px);
+    }
+}
+
+/* Interactive Role Selection Badge/Selector */
+.role-badge-container {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+}
+
+.role-badge-title {
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.role-badge-title span {
+    color: var(--text-accent);
+}
+
+.role-selector-flex {
+    display: flex;
+    gap: 12px;
+}
+
+.role-option {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.role-option i {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+}
+
+.role-option span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.role-option.active {
+    background: rgba(212, 33, 47, 0.08) !important;
+    border-color: rgba(212, 33, 47, 0.4) !important;
+    box-shadow: 0 0 15px rgba(212, 33, 47, 0.1);
+}
+
+.role-option.active i {
+    color: var(--text-accent);
+}
+
+.role-option.active span {
+    color: var(--text-primary);
+}
+
+.role-option:focus-visible {
+    outline: none;
+    border-color: rgba(212, 33, 47, 0.7) !important;
+    box-shadow: 0 0 0 3px rgba(212, 33, 47, 0.2);
+}
+
+.auth-body-content .text-muted {
+    color: var(--text-muted) !important;
+}
+
+.role-helper-note {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    display: flex;
+    align-items: start;
+    gap: 6px;
+    line-height: 1.4;
+}
+
+.role-helper-note i {
+    color: var(--text-accent);
+    margin-top: 2px;
+}
+
+/* Admin Quick Test Card */
+.admin-badge-container {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-badge-container div.info-side {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-badge-container div.info-side i {
+    color: #eab308;
+    font-size: 1.1rem;
+}
+
+.admin-badge-container div.info-side strong {
+    color: var(--text-primary);
+}
+
+.btn-fill-admin {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    color: var(--text-primary);
+    padding: 4px 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.btn-fill-admin:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: var(--text-accent);
+}
+
+/* Quick Test Autofill Badge Icon Buttons (Admin, Manager, Employee) */
+.quick-fill-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-quick-fill-admin,
+.btn-quick-fill-role {
+    background: rgba(212, 33, 47, 0.08) !important;
+    border: 1px solid rgba(212, 33, 47, 0.3) !important;
+    color: var(--text-accent) !important;
+    border-radius: 50% !important;
+    width: 42px !important;
+    height: 42px !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 0 10px rgba(212, 33, 47, 0.1);
+    padding: 0 !important;
+}
+
+.btn-quick-fill-admin:hover,
+.btn-quick-fill-role:hover,
+.btn-quick-fill-role.is-active {
+    background: var(--brand-red) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red) !important;
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 0 15px rgba(212, 33, 47, 0.4);
+}
+
+.btn-quick-fill-role.is-active {
+    transform: scale(1.04);
+}
+
+.btn-quick-fill-admin i,
+.btn-quick-fill-role i {
+    font-size: 1.2rem !important;
+    pointer-events: none;
+}
+
+/* Footer Section */
+.auth-footer {
+    padding: 20px 30px;
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid var(--glass-border);
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+
+/* RTL layout helpers */
+[dir="rtl"] .input-icon-wrapper i.bi-envelope,
+[dir="rtl"] .input-icon-wrapper i.bi-lock,
+[dir="rtl"] .input-icon-wrapper i.bi-person,
+[dir="rtl"] .input-icon-wrapper i.bi-shield-lock {
+    left: auto;
+    right: 16px;
+}
+
+/* Symmetrical left-right 48px padding guarantees perfect text containment in RTL as well */
+[dir="rtl"] .form-control-custom {
+    padding: 10px 48px 10px 48px !important;
+}
+
+/* In RTL, the eye toggle button floats on the left side of the input box */
+[dir="rtl"] .btn-toggle-password {
+    right: auto;
+    left: 16px;
+}
+
+/* Utilities */
+.text-accent-link {
+    color: var(--text-accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.text-accent-link:hover {
+    color: #fecaca;
+    text-decoration: underline;
+}
+
+/* Custom Grid for dual inputs */
+.dual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 900px) {
+    .auth-wrapper {
+        max-width: 520px !important;
+    }
+    .auth-card.split-layout {
+        grid-template-columns: 1fr !important;
+    }
+    .auth-logo-side {
+        padding: 40px 20px;
+        border-right: none !important;
+        border-bottom: 1px solid var(--glass-border) !important;
+    }
+    .auth-form-side {
+        padding: 35px 25px;
+    }
+}
+
+@media (max-width: 576px) {
+    .dual-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

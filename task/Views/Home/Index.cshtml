@@ -1,0 +1,217 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = isAuthenticated && User.IsInRole("Admin");
+    var isManager = isAuthenticated && User.IsInRole("Manager");
+    var isEmployee = isAuthenticated && User.IsInRole("Employee");
+}
+
+<style>
+    .gbg-hero {
+        position: relative;
+        min-height: calc(100vh - var(--topbar-height) - 52px);
+        width: 100%;
+        background-image: url('@Url.Content("~/Files/Images/GbgHOME.png")');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 20px;
+        color: #ffffff;
+    }
+
+    .gbg-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(13, 13, 15, 0.88) 0%, rgba(24, 24, 27, 0.78) 58%, rgba(212, 33, 47, 0.30) 100%);
+        pointer-events: none;
+    }
+
+    .gbg-hero-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 920px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .gbg-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(212, 33, 47, 0.20);
+        border: 1px solid rgba(252, 165, 165, 0.35);
+        color: #fecaca;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        margin-bottom: 18px;
+    }
+
+    .gbg-hero-title {
+        font-size: clamp(1.9rem, 4vw, 3rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: #ffffff;
+        margin-bottom: 14px;
+    }
+
+    .gbg-hero-subtitle {
+        font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+        color: rgba(255, 255, 255, 0.80);
+        max-width: 640px;
+        margin: 0 auto 28px auto;
+        line-height: 1.6;
+    }
+
+    .gbg-hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 40px;
+    }
+
+    .gbg-hero-btn-glass {
+        background: rgba(255, 255, 255, 0.10);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        backdrop-filter: blur(8px);
+    }
+
+    .gbg-hero-btn-glass:hover {
+        background: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.40);
+    }
+
+    .gbg-hero-cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        text-align: left;
+    }
+
+    .gbg-hero-card {
+        background: rgba(22, 22, 25, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-top: 3px solid var(--gbg-red);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        backdrop-filter: blur(8px);
+    }
+
+    .gbg-hero-card-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-md);
+        background: rgba(212, 33, 47, 0.20);
+        color: #fca5a5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        margin-bottom: 10px;
+    }
+
+    .gbg-hero-card h2 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 6px 0;
+    }
+
+    .gbg-hero-card p {
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.72);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    @@media (max-width: 767.98px) {
+        .gbg-hero-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="gbg-hero" aria-label="GBG Portal Overview">
+    <div class="gbg-hero-inner">
+        <div class="gbg-hero-badge">
+            <i class="bi bi-building-check"></i>
+            <span>Global Brands Group &middot; Internal Portal</span>
+        </div>
+
+        <h1 class="gbg-hero-title">Employee &amp; Task Management Portal</h1>
+        <p class="gbg-hero-subtitle">
+            Coordinate teams, assign and track tasks in real time, and oversee departmental operations in one unified workspace.
+        </p>
+
+        <div class="gbg-hero-actions">
+            @if (isAdmin)
+            {
+                <a asp-controller="Employee" asp-action="Index" class="gbg-btn gbg-btn-primary">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Manage Employees</span>
+                </a>
+                <a asp-controller="AssignTask" asp-action="Index" class="gbg-btn gbg-hero-btn-glass">
+                    <i class="bi bi-check2-square"></i>
+                    <span>All Tasks</span>
+                </a>
+                <a asp-controller="ActivityLog" asp-action="Index" class="gbg-btn gbg-hero-btn-glass">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Activity Logs</span>
+                </a>
+            }
+            else if (isManager)
+            {
+                <a asp-controller="Manager" asp-action="MyProfile" class="gbg-btn gbg-btn-primary">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Open Manager Dashboard</span>
+                </a>
+            }
+            else if (isEmployee)
+            {
+                <a asp-controller="Employee" asp-action="MyProfile" class="gbg-btn gbg-btn-primary">
+                    <i class="bi bi-person-workspace"></i>
+                    <span>Open My Profile &amp; Tasks</span>
+                </a>
+            }
+            else
+            {
+                <a asp-controller="User" asp-action="Login" class="gbg-btn gbg-btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Log In</span>
+                </a>
+                <a asp-controller="User" asp-action="Register" class="gbg-btn gbg-hero-btn-glass">
+                    <i class="bi bi-person-plus"></i>
+                    <span>Create Account</span>
+                </a>
+            }
+        </div>
+
+        <div class="gbg-hero-cards">
+            <div class="gbg-hero-card">
+                <div class="gbg-hero-card-icon"><i class="bi bi-diagram-3-fill"></i></div>
+                <h2>Department Structure</h2>
+                <p>Organize managers, direct reports, and departmental budgets cleanly across the company.</p>
+            </div>
+            <div class="gbg-hero-card">
+                <div class="gbg-hero-card-icon"><i class="bi bi-list-check"></i></div>
+                <h2>Task Progress Tracking</h2>
+                <p>Assign tasks with clear descriptions and track Pending, In Progress, and Completed statuses.</p>
+            </div>
+            <div class="gbg-hero-card">
+                <div class="gbg-hero-card-icon"><i class="bi bi-shield-lock-fill"></i></div>
+                <h2>Role-Based Security</h2>
+                <p>Dedicated workspaces and audited activity logs tailored for Admins, Managers, and Employees.</p>
+            </div>
+        </div>
+    </div>
+</section>

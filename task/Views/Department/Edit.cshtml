@@ -1,0 +1,81 @@
+﻿@using DAL.Models
+@model Department
+
+@{
+    ViewData["Title"] = "Edit Department";
+    var backUrl = NavContext.ResolveReturnUrl(
+        User,
+        ViewBag.ReturnUrl as string,
+        Context.Request.Path,
+        Url.Action("Index", "Department"));
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <!-- Header Banner -->
+            <div class="admin-banner">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="gbg-banner-icon">
+                        <i class="bi bi-building-gear"></i>
+                    </div>
+                    <div>
+                        <p class="text-white-50 small mb-0 text-uppercase fw-semibold">Editing Department</p>
+                        <h1 class="admin-banner-title mb-1">@Model?.DepartmentName</h1>
+                        <span class="gbg-banner-chip">
+                            <i class="bi bi-hash"></i>
+                            <span>ID: @Model?.DepartmentId</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="gbg-form-card">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" name="returnUrl" value="@backUrl" />
+                    <div class="gbg-form-section-title">
+                        <i class="bi bi-diagram-3"></i>
+                        <span>Department Details</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DepartmentId" class="gbg-form-label">
+                            <i class="bi bi-hash"></i>
+                            <span>Department ID</span>
+                        </label>
+                        <input asp-for="DepartmentId" class="gbg-form-control" readonly />
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DepartmentName" class="gbg-form-label">
+                            <i class="bi bi-building"></i>
+                            <span>Department Name</span>
+                        </label>
+                        <input asp-for="DepartmentName" class="gbg-form-control" placeholder="Enter department name" />
+                        <span asp-validation-for="DepartmentName" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top" style="border-color: var(--border-color) !important;">
+                        <a href="@backUrl" class="gbg-btn gbg-btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            <span>Back</span>
+                        </a>
+                        <button type="submit" class="gbg-btn gbg-btn-primary">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Save Changes</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

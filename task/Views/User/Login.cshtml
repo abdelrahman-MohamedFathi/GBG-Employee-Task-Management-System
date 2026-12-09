@@ -1,0 +1,170 @@
+@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card split-layout">
+        
+        <!-- Left Side: Logo/Branding Banner -->
+        <div class="auth-logo-side" dir="ltr">
+            <div class="logo-backdrop-glow"></div>
+            <div class="logo-side-content">
+                <img src="~/Files/Images/logo-footer-1 (1).png" alt="Company Logo" class="logo-img-split" onerror="this.src='/Files/Images/logo-footer-1 (1).png'" />
+                <h2 class="branding-title">GBG</h2>
+                <p class="branding-text">Task & Employee Management Portal</p>
+                <div class="branding-badges">
+                    <span class="badge-item"><i class="bi bi-people-fill"></i> Admins, Managers & Employees</span>
+                    <span class="badge-item"><i class="bi bi-calendar-check-fill"></i> Task Assignment & Tracking</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Form content -->
+        <div class="auth-form-side" dir="ltr">
+            <div class="auth-header-simple d-flex justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="auth-title m-0" style="font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin: 0;">Log In</h1>
+                    <p class="auth-subtitle m-0" style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">Welcome back! Enter your credentials.</p>
+                </div>
+                <div class="quick-fill-group" role="group" aria-label="Quick fill role credentials">
+                    <button type="button"
+                            class="btn-quick-fill-role is-active"
+                            id="btnFillAdmin"
+                            data-email="AdminTest@@Admin.com"
+                            data-password="Admin@@12345"
+                            title="Quick Fill Admin Credentials"
+                            aria-label="Quick Fill Admin Credentials">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </button>
+                    <button type="button"
+                            class="btn-quick-fill-role"
+                            id="btnFillManager"
+                            data-email="Abdelrahman@@Manager.com"
+                            data-password="Abdelrahman@@12345"
+                            title="Quick Fill Manager Credentials"
+                            aria-label="Quick Fill Manager Credentials">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </button>
+                    <button type="button"
+                            class="btn-quick-fill-role"
+                            id="btnFillEmployee"
+                            data-email="Abdelrahman@@Employee.com"
+                            data-password="Abdelrahman@@12345"
+                            title="Quick Fill Employee Credentials"
+                            aria-label="Quick Fill Employee Credentials">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="auth-body-content">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="auth-alert" id="authErrorAlert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@ViewBag.Error</span>
+                    </div>
+                }
+
+                <form asp-action="Login" method="post" autocomplete="off" id="loginForm">
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                    <!-- Email Input -->
+                    <div class="form-group-custom">
+                        <label for="_Email">Email Address</label>
+                        <div class="input-icon-wrapper">
+                            <input type="email" name="_Email" id="_Email" class="form-control-custom" placeholder="name@@company.com" required value="AdminTest@@Admin.com" autocomplete="new-email" />
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                    </div>
+
+                    <!-- Password Input -->
+                    <div class="form-group-custom">
+                        <label for="_Password">Password</label>
+                        <div class="input-icon-wrapper">
+                            <input type="password" name="_Password" id="_Password" class="form-control-custom" placeholder="••••••••" required value="Admin@@12345" autocomplete="new-password" />
+                            <i class="bi bi-lock"></i>
+                            <button type="button" class="btn-toggle-password" id="togglePasswordBtn" tabindex="-1" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit and Redirect Button Groups -->
+                    <div class="d-flex flex-column gap-3 mt-4">
+                        <button type="submit" class="auth-btn-primary">
+                            <span>Log In</span>
+                            <i class="bi bi-box-arrow-in-right"></i>
+                        </button>
+                        
+                        <div class="text-center mt-2">
+                            <span class="text-muted">Don't have an account? </span>
+                            <a asp-action="Register" asp-controller="User" class="text-accent-link">Register Now</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="auth-footer mt-2" dir="ltr" style="background: none; border-top: none; padding: 0; text-align: center; margin-top: 15px !important;">
+                &copy; Global Brands Group (GBG) - @DateTime.Now.Year. All rights reserved.
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Toggle Password Visibility
+            const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+            const passwordInput = document.getElementById("_Password");
+            const togglePasswordIcon = document.getElementById("togglePasswordIcon");
+ 
+            if (togglePasswordBtn && passwordInput) {
+                togglePasswordBtn.addEventListener("click", function() {
+                    const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+                    passwordInput.setAttribute("type", type);
+                    
+                    // Toggle Icon classes
+                    if (type === "text") {
+                        togglePasswordIcon.classList.remove("bi-eye");
+                        togglePasswordIcon.classList.add("bi-eye-slash");
+                    } else {
+                        togglePasswordIcon.classList.remove("bi-eye-slash");
+                        togglePasswordIcon.classList.add("bi-eye");
+                    }
+                });
+            }
+ 
+            // Quick Fill Role Credentials (Admin, Manager, Employee)
+            const quickFillButtons = document.querySelectorAll(".btn-quick-fill-role");
+            const emailInput = document.getElementById("_Email");
+
+            if (quickFillButtons.length && emailInput && passwordInput) {
+                quickFillButtons.forEach(btn => {
+                    btn.addEventListener("click", function() {
+                        const email = this.dataset.email || "";
+                        const password = this.dataset.password || "";
+
+                        emailInput.value = email;
+                        passwordInput.value = password;
+
+                        quickFillButtons.forEach(b => b.classList.remove("is-active"));
+                        this.classList.add("is-active");
+
+                        // Visual feedback effect on click
+                        [emailInput, passwordInput].forEach(el => {
+                            el.style.transform = "scale(1.02)";
+                            el.style.borderColor = "rgba(212, 33, 47, 0.8)";
+                            setTimeout(() => {
+                                el.style.transform = "";
+                                el.style.borderColor = "";
+                            }, 250);
+                        });
+                    });
+                });
+            }
+        });
+    </script>
+}

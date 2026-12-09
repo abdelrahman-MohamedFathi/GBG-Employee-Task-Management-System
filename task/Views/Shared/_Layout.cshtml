@@ -1,0 +1,210 @@
+﻿@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? ViewBag.Title?.ToString() ?? "GBG Portal";
+    var isHomePage = string.Equals(ViewData["Title"]?.ToString(), "Home Page", StringComparison.OrdinalIgnoreCase);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var roleBadge = !isAuthenticated ? "Guest"
+                  : User.IsInRole("Admin") ? "Admin"
+                  : User.IsInRole("Manager") ? "Manager"
+                  : User.IsInRole("Employee") ? "Employee"
+                  : "User";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle - GBG</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "dark") {
+                    document.documentElement.classList.add("dark-mode");
+                }
+            } catch (e) { }
+        })();
+    </script>
+
+    <!-- Fonts & Icons (matched with Login identity) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Core Styles -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/task.styles.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="app-body">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "dark") {
+                    document.documentElement.classList.add("dark-mode");
+                    document.body.classList.add("dark-mode");
+                }
+            } catch (e) { }
+        })();
+    </script>
+
+    <div class="app-shell" id="appShell">
+        <!-- Mobile Drawer Backdrop -->
+        <div class="app-sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+        <!-- Role-Aware Sidebar Navigation -->
+        <partial name="_SidebarNav" />
+
+        <!-- Main Workspace Column -->
+        <div class="app-main">
+            <!-- Sticky Enterprise Topbar -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="topbar-icon-btn d-lg-none" id="sidebarToggleBtn"
+                            aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="topbar-context">
+                        <span class="topbar-page-title">@pageTitle</span>
+                        @if (isAuthenticated)
+                        {
+                            <span class="topbar-role-chip">@roleBadge</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Theme Switcher (Light Primary / Dark Secondary) -->
+                    <button type="button" id="darkModeToggle" class="topbar-theme-btn" title="Toggle theme" aria-label="Toggle color theme">
+                        <i class="bi bi-moon" id="darkModeIcon"></i>
+                        <span class="d-none d-md-inline" id="darkModeLabel">Dark Mode</span>
+                    </button>
+
+                    @if (isAuthenticated)
+                    {
+                        <div class="dropdown">
+                            <button class="topbar-user-btn dropdown-toggle" type="button" id="profileDropdown"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="~/Files/Images/man.png" alt="User avatar" class="topbar-avatar" />
+                                <span class="topbar-user-meta d-none d-sm-flex">
+                                    <span class="topbar-user-name">@User.Identity?.Name</span>
+                                    <span class="topbar-user-role">@roleBadge</span>
+                                </span>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end gbg-dropdown-menu" aria-labelledby="profileDropdown">
+                                <li class="gbg-dropdown-header">
+                                    <div class="fw-semibold text-truncate">@User.Identity?.Name</div>
+                                    <div class="small text-muted">@roleBadge Account</div>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item gbg-dropdown-item" asp-area="" asp-controller="ActivityLog" asp-action="Index">
+                                            <i class="bi bi-clock-history"></i>
+                                            <span>Activity Logs</span>
+                                        </a>
+                                    </li>
+                                }
+                                else if (User.IsInRole("Manager"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item gbg-dropdown-item" asp-area="" asp-controller="Manager" asp-action="MyProfile">
+                                            <i class="bi bi-speedometer2"></i>
+                                            <span>Manager Dashboard</span>
+                                        </a>
+                                    </li>
+                                }
+                                else if (User.IsInRole("Employee"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item gbg-dropdown-item" asp-area="" asp-controller="Employee" asp-action="MyProfile">
+                                            <i class="bi bi-person-workspace"></i>
+                                            <span>My Profile &amp; Tasks</span>
+                                        </a>
+                                    </li>
+                                }
+
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item gbg-dropdown-item gbg-dropdown-danger" asp-area="" asp-controller="User" asp-action="Logout">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        <span>Logout</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center gap-2">
+                            <a asp-area="" asp-controller="User" asp-action="Login" class="gbg-btn gbg-btn-primary gbg-btn-sm">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                <span>Log In</span>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </header>
+
+            <!-- Global Feedback Banners (TempData) -->
+            @if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+            {
+                <div class="container-xl pt-3">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="gbg-alert gbg-alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <div class="flex-grow-1">@TempData["SuccessMessage"]</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="gbg-alert gbg-alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div class="flex-grow-1">@TempData["ErrorMessage"]</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Page Body -->
+            <main role="main" class="app-content">
+                @if (isHomePage)
+                {
+                    @RenderBody()
+                }
+                else
+                {
+                    <div class="container-xl app-content-container">
+                        @RenderBody()
+                    </div>
+                }
+            </main>
+
+            <!-- Enterprise Footer -->
+            <footer class="app-footer">
+                <div class="app-footer-inner">
+                    <span>&copy; @DateTime.Now.Year Global Brands Group (GBG) &mdash; Employee Task Management System</span>
+                    <span class="app-footer-meta">All Rights Reserved</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <partial name="_AppModals" />
+
+    <!-- Core Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

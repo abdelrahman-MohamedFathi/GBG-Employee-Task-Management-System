@@ -1,0 +1,170 @@
+﻿@using DAL.Models
+@model IEnumerable<Department>
+
+@{
+    ViewData["Title"] = "Departments";
+    var departments = Model?.ToList() ?? new List<Department>();
+    var totalEmployees = departments.Sum(d => d.Employees?.Count ?? 0);
+    var currentSearch = Context.Request.Query["searchId"].ToString();
+    var currentUrl = NavContext.GetCurrentLocalUrl(Context.Request, User);
+}
+
+<div class="container-fluid px-2 px-md-3">
+    <!-- Header Banner -->
+    <div class="admin-banner">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 class="admin-banner-title">
+                    <i class="bi bi-building"></i>
+                    <span>Departments</span>
+                </h1>
+                <p class="admin-banner-sub">Organize company departments, monitor headcount capacity, and review salary totals.</p>
+            </div>
+            <div class="admin-mini-stats">
+                <div class="admin-mini-stat">
+                    <div class="admin-mini-stat-label">Total</div>
+                    <div class="admin-mini-stat-value">@departments.Count</div>
+                </div>
+                <div class="admin-mini-stat">
+                    <div class="admin-mini-stat-label">Employees</div>
+                    <div class="admin-mini-stat-value">@totalEmployees</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="admin-toolbar">
+        <form method="get" asp-controller="Department" asp-action="Index" class="admin-toolbar-form">
+            <div class="admin-search-group">
+                <i class="bi bi-search"></i>
+                <input type="number" name="searchId" value="@currentSearch"
+                       class="admin-search-input" placeholder="Search by Department ID"
+                       aria-label="Search by Department ID" />
+            </div>
+            <button type="submit" class="admin-btn-act admin-btn-info">
+                <i class="bi bi-search"></i>
+                <span>Search</span>
+            </button>
+            <a href="@Url.Action("Index", "Department")" class="admin-btn-act admin-btn-neutral">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Reset</span>
+            </a>
+        </form>
+
+        <div class="admin-toolbar-actions">
+            <a asp-controller="Department" asp-action="Create" asp-route-returnUrl="@currentUrl" class="gbg-btn gbg-btn-primary gbg-btn-sm">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Add Department</span>
+            </a>
+            <button type="button" class="admin-btn-act admin-btn-neutral" id="toggleActionsBtn">
+                <i class="bi bi-eye-slash-fill"></i>
+                <span>Actions</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="admin-table-card">
+        @if (!departments.Any())
+        {
+            <div class="admin-empty-state">
+                <i class="bi bi-building"></i>
+                <h5>No Departments Found</h5>
+                <p class="small mb-0">Try resetting your search filter or add a new department.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table admin-table align-middle" id="departmentsTable">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-hash me-1"></i>ID</th>
+                            <th><i class="bi bi-building me-1"></i>Department Name</th>
+                            <th><i class="bi bi-people me-1"></i>Capacity</th>
+                            <th><i class="bi bi-wallet2 me-1"></i>Sum Of Salaries</th>
+                            <th class="action-buttons text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in departments)
+                        {
+                            var empCount = item.Employees?.Count ?? 0;
+                            var salarySum = item.Employees?.Sum(e => e.Salary) ?? 0;
+
+                            <tr>
+                                <td>
+                                    <span class="admin-id-text">#@item.DepartmentId</span>
+                                </td>
+                                <td>
+                                    <span class="admin-chip admin-chip-neutral">
+                                        <i class="bi bi-diagram-3"></i>
+                                        <span>@item.DepartmentName</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="admin-chip admin-chip-count">
+                                        <i class="bi bi-people-fill"></i>
+                                        <span>@empCount @(empCount == 1 ? "Member" : "Members")</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="admin-chip admin-chip-salary">@salarySum.ToString("N0") EGP</span>
+                                </td>
+                                <td class="action-buttons">
+                                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                        <a asp-controller="Department" asp-action="Edit" asp-route-Id="@item.DepartmentId" asp-route-returnUrl="@currentUrl"
+                                           class="admin-btn-act admin-btn-neutral">
+                                            <i class="bi bi-pencil-fill"></i>
+                                            <span>Edit</span>
+                                        </a>
+
+                                        @if (empCount == 0)
+                                        {
+                                            <form asp-controller="Department" asp-action="Delete" asp-route-id="@item.DepartmentId" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                                <button type="button"
+                                                        class="admin-btn-act admin-btn-danger"
+                                                        data-confirm="Are you sure you want to delete the '@item.DepartmentName' department? This action cannot be undone."
+                                                        data-confirm-title="Delete Department"
+                                                        data-confirm-btn="Delete">
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                    <span>Delete</span>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="admin-btn-act admin-btn-danger disabled" disabled
+                                                    title="Departments with assigned employees cannot be deleted">
+                                                <i class="bi bi-lock-fill"></i>
+                                                <span>Can't Delete</span>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const toggleBtn = document.getElementById('toggleActionsBtn');
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    document.querySelectorAll('.action-buttons').forEach(function (el) {
+                        el.style.display = (el.style.display === 'none') ? '' : 'none';
+                    });
+                });
+            }
+        })();
+    </script>
+}

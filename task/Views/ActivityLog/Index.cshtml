@@ -1,0 +1,270 @@
+﻿@model IEnumerable<DAL.Models.ActivityLog>
+
+@{
+    ViewData["Title"] = "Activity Logs";
+    var logs = Model?.ToList() ?? new List<DAL.Models.ActivityLog>();
+    var successCount = logs.Count(l => string.Equals(l.OperationStatus, "Success", StringComparison.OrdinalIgnoreCase));
+    var failedCount = logs.Count - successCount;
+}
+
+<div class="container-fluid px-2 px-md-3">
+    <!-- Header Banner -->
+    <div class="admin-banner">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 class="admin-banner-title">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Activity Logs</span>
+                </h1>
+                <p class="admin-banner-sub">Audit system operations, status outcomes, and administrative events.</p>
+            </div>
+            <div class="admin-mini-stats">
+                <div class="admin-mini-stat">
+                    <div class="admin-mini-stat-label">Total Logs</div>
+                    <div class="admin-mini-stat-value">@logs.Count</div>
+                </div>
+                <div class="admin-mini-stat">
+                    <div class="admin-mini-stat-label">Success</div>
+                    <div class="admin-mini-stat-value">@successCount</div>
+                </div>
+                <div class="admin-mini-stat">
+                    <div class="admin-mini-stat-label">Failed</div>
+                    <div class="admin-mini-stat-value">@failedCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Developer Columns Toolbar -->
+    <div class="admin-toolbar">
+        <div class="admin-toolbar-form">
+            <div class="admin-search-group">
+                <i class="bi bi-search"></i>
+                <input type="text" id="logSearchInput" class="admin-search-input"
+                       placeholder="Filter by User, Entity, or Details" aria-label="Filter by User, Entity, or Details" />
+            </div>
+            <button type="button" id="resetLogFilters" class="admin-btn-act admin-btn-neutral">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Reset Filters</span>
+            </button>
+        </div>
+
+        <div class="admin-toolbar-actions">
+            <button type="button" id="toggleDevColumns" class="admin-btn-act admin-btn-neutral">
+                <i class="bi bi-code-slash"></i>
+                <span>Show Developer Columns</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Responsive Filters Card -->
+    <div class="admin-filter-card" id="logFiltersPanel">
+        <div class="row g-3">
+            <!-- Operation Status -->
+            <div class="col-12 col-md-4 col-lg-3">
+                <div class="admin-filter-group-title">Operation Status</div>
+                <div class="admin-filter-checks">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="status" value="Success" id="statusSuccess" />
+                        <label class="form-check-label" for="statusSuccess">Success</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="status" value="Failed" id="statusFailed" />
+                        <label class="form-check-label" for="statusFailed">Failed</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entity Type -->
+            <div class="col-12 col-md-8 col-lg-5">
+                <div class="admin-filter-group-title">Entity Type</div>
+                <div class="admin-filter-checks">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="entity" value="Employee" id="entityEmployee" />
+                        <label class="form-check-label" for="entityEmployee">Employee</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="entity" value="Department" id="entityDepartment" />
+                        <label class="form-check-label" for="entityDepartment">Department</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="entity" value="Manager" id="entityManager" />
+                        <label class="form-check-label" for="entityManager">Manager</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="entity" value="AssignTask" id="entityTask" />
+                        <label class="form-check-label" for="entityTask">Task</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operation Type -->
+            <div class="col-12 col-lg-4">
+                <div class="admin-filter-group-title">Operation Type</div>
+                <div class="admin-filter-checks">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="operation" value="Add" id="opAdd" />
+                        <label class="form-check-label" for="opAdd">Add</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="operation" value="Update" id="opUpdate" />
+                        <label class="form-check-label" for="opUpdate">Update</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="operation" value="Delete" id="opDelete" />
+                        <label class="form-check-label" for="opDelete">Delete</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="admin-table-card">
+        @if (!logs.Any())
+        {
+            <div class="admin-empty-state">
+                <i class="bi bi-clock-history"></i>
+                <h5>No Activity Logs Found</h5>
+                <p class="small mb-0">System activity events will appear here once operations are recorded.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table id="logTable" class="table admin-table align-middle">
+                    <thead>
+                        <tr>
+                            <th class="dev-col"><i class="bi bi-hash me-1"></i>Log ID</th>
+                            <th><i class="bi bi-person me-1"></i>User</th>
+                            <th><i class="bi bi-diagram-3 me-1"></i>Entity</th>
+                            <th>Entity Name</th>
+                            <th>Operation</th>
+                            <th>Status</th>
+                            <th class="dev-col">Controller</th>
+                            <th class="dev-col">Action</th>
+                            <th><i class="bi bi-calendar3 me-1"></i>Date</th>
+                            <th>Details</th>
+                            <th class="dev-col">Additional Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in logs)
+                        {
+                            var isSuccess = string.Equals(log.OperationStatus, "Success", StringComparison.OrdinalIgnoreCase);
+                            var statusBadgeClass = isSuccess ? "gbg-status-completed" : "gbg-status-danger";
+                            var opLower = (log.OperationType ?? "").Trim().ToLowerInvariant();
+                            var opBadgeClass = opLower == "delete" ? "gbg-status-danger"
+                                             : opLower == "update" ? "gbg-status-progress"
+                                             : "admin-chip-neutral";
+
+                            <tr data-status="@log.OperationStatus"
+                                data-entity="@log.Entity"
+                                data-operation="@log.OperationType"
+                                data-search="@($"{log.Id} {log.UserName} {log.Entity} {log.EntityName} {log.OperationType} {log.FinalMessage}".ToLowerInvariant())">
+                                <td class="dev-col"><span class="admin-id-text">#@log.Id</span></td>
+                                <td><span class="admin-name-cell">@log.UserName</span></td>
+                                <td><span class="admin-chip admin-chip-neutral">@log.Entity</span></td>
+                                <td>@log.EntityName</td>
+                                <td><span class="gbg-badge @opBadgeClass">@log.OperationType</span></td>
+                                <td>
+                                    <span class="gbg-badge @statusBadgeClass">
+                                        <i class="bi @(isSuccess ? "bi-check-circle-fill" : "bi-x-circle-fill")"></i>
+                                        <span>@log.OperationStatus</span>
+                                    </span>
+                                </td>
+                                <td class="dev-col">@log.ControllerName</td>
+                                <td class="dev-col">@log.ActionName</td>
+                                <td style="white-space: nowrap;">@log.CreatedAt.ToString("g")</td>
+                                <td style="min-width: 220px; max-width: 360px;">@log.FinalMessage</td>
+                                <td class="dev-col" style="max-width: 240px;">@log.AdditionalData</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="admin-empty-state d-none" id="logsNoMatch">
+                <i class="bi bi-funnel"></i>
+                <h5>No Matching Log Entries</h5>
+                <p class="small mb-0">Try clearing or adjusting your active filters.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const checkboxes = document.querySelectorAll('#logFiltersPanel input[type="checkbox"]');
+            const searchInput = document.getElementById("logSearchInput");
+            const resetBtn = document.getElementById("resetLogFilters");
+            const rows = document.querySelectorAll("#logTable tbody tr");
+            const noMatch = document.getElementById("logsNoMatch");
+
+            function getCheckedValues(name) {
+                return Array.from(document.querySelectorAll(`#logFiltersPanel input[name="${name}"]:checked`))
+                    .map(cb => cb.value);
+            }
+
+            function filterTable() {
+                const selectedStatus = getCheckedValues("status");
+                const selectedEntities = getCheckedValues("entity");
+                const selectedOperations = getCheckedValues("operation");
+                const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const status = row.getAttribute("data-status");
+                    const entity = row.getAttribute("data-entity");
+                    const operation = row.getAttribute("data-operation");
+                    const haystack = row.getAttribute("data-search") || "";
+
+                    const matchStatus = selectedStatus.length === 0 || selectedStatus.includes(status);
+                    const matchEntity = selectedEntities.length === 0 || selectedEntities.includes(entity);
+                    const matchOperation = selectedOperations.length === 0 || selectedOperations.includes(operation);
+                    const matchText = !q || haystack.includes(q);
+
+                    const visible = matchStatus && matchEntity && matchOperation && matchText;
+                    row.style.display = visible ? "" : "none";
+                    if (visible) visibleCount++;
+                });
+
+                if (noMatch) {
+                    noMatch.classList.toggle("d-none", visibleCount > 0 || rows.length === 0);
+                }
+            }
+
+            checkboxes.forEach(cb => cb.addEventListener("change", filterTable));
+            if (searchInput) searchInput.addEventListener("input", filterTable);
+            if (resetBtn) {
+                resetBtn.addEventListener("click", function () {
+                    checkboxes.forEach(cb => { cb.checked = false; });
+                    if (searchInput) searchInput.value = "";
+                    filterTable();
+                });
+            }
+
+            // Toggle Developer Columns
+            const toggleBtn = document.getElementById("toggleDevColumns");
+            const devColumns = document.querySelectorAll(".dev-col");
+            let devVisible = false;
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener("click", () => {
+                    devVisible = !devVisible;
+                    devColumns.forEach(col => {
+                        col.style.display = devVisible ? "" : "none";
+                    });
+                    toggleBtn.innerHTML = devVisible
+                        ? '<i class="bi bi-code-slash"></i><span>Hide Developer Columns</span>'
+                        : '<i class="bi bi-code-slash"></i><span>Show Developer Columns</span>';
+                });
+            }
+
+            // Hidden by default
+            devColumns.forEach(col => {
+                col.style.display = "none";
+            });
+        });
+    </script>
+}

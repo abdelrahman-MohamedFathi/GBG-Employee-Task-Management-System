@@ -1,0 +1,168 @@
+@{
+    ViewData["Title"] = "Access Denied";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = isAuthenticated && User.IsInRole("Admin");
+    var isManager = isAuthenticated && User.IsInRole("Manager");
+    var isEmployee = isAuthenticated && User.IsInRole("Employee");
+
+    var returnUrl = NavContext.GetRoleDefaultUrl(User);
+    var returnLabel = isAdmin ? "Back to Overview"
+                    : isManager ? "Back to Manager Dashboard"
+                    : isEmployee ? "Back to My Profile"
+                    : "Return Home";
+    var currentRole = isAdmin ? "Administrator"
+                    : isManager ? "Manager"
+                    : isEmployee ? "Employee"
+                    : "User";
+}
+
+@section Styles {
+    <style>
+        .access-denied-wrap {
+            min-height: calc(100vh - var(--topbar-height) - 140px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 0;
+        }
+
+        .access-denied-card {
+            width: 100%;
+            max-width: 520px;
+            padding: 32px 28px;
+            text-align: center;
+        }
+
+        .access-denied-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 18px auto;
+            border-radius: var(--radius-lg);
+            background-color: var(--status-danger-bg);
+            color: var(--status-danger-text);
+            border: 1px solid var(--status-danger-border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .access-denied-code {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background-color: var(--gbg-red-soft);
+            color: var(--gbg-red-text);
+            border: 1px solid var(--gbg-red-border);
+            margin-bottom: 12px;
+        }
+
+        .access-denied-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            margin: 0 0 8px 0;
+        }
+
+        .access-denied-message {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin: 0 0 20px 0;
+        }
+
+        .access-denied-context {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 14px;
+            margin-bottom: 24px;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .access-denied-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @@media (max-width: 575.98px) {
+            .access-denied-card {
+                padding: 24px 18px;
+            }
+
+            .access-denied-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+}
+
+<div class="access-denied-wrap">
+    <section class="gbg-card access-denied-card" aria-labelledby="accessDeniedHeading">
+        <div class="access-denied-icon" aria-hidden="true">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+
+        <div>
+            <span class="access-denied-code">403 &middot; Restricted Access</span>
+        </div>
+
+        <h1 class="access-denied-title" id="accessDeniedHeading">Access Denied</h1>
+
+        <p class="access-denied-message">
+            You do not have permission to access this resource. If you believe this is an error, contact your system administrator or sign in with an authorized account.
+        </p>
+
+        @if (isAuthenticated)
+        {
+            <div class="access-denied-context">
+                <i class="bi bi-person-check text-muted"></i>
+                <span>Signed in as <strong>@User.Identity?.Name</strong></span>
+                <span class="topbar-role-chip">@currentRole</span>
+            </div>
+
+            <div class="access-denied-actions">
+                <a href="@returnUrl" class="gbg-btn gbg-btn-primary">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>@returnLabel</span>
+                </a>
+                <a asp-controller="User" asp-action="Logout" class="gbg-btn gbg-btn-secondary">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Switch Account</span>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="access-denied-actions">
+                <a asp-controller="User" asp-action="Login" class="gbg-btn gbg-btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Log In</span>
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="gbg-btn gbg-btn-secondary">
+                    <i class="bi bi-house"></i>
+                    <span>Return Home</span>
+                </a>
+            </div>
+        }
+    </section>
+</div>

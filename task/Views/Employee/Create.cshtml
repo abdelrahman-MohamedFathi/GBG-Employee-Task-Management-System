@@ -1,0 +1,329 @@
+@using DAL.Models
+@model Employee
+
+@{
+    var backUrl = NavContext.ResolveReturnUrl(
+        User,
+        ViewBag.ReturnUrl as string,
+        Context.Request.Path,
+        Url.Action("Index", "Employee"));
+}
+
+<style>
+    .create-header {
+        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 6px solid var(--gbg-red);
+        color: #fff;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .create-header::after {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .form-card {
+        background: var(--bg-surface);
+        border-radius: 18px;
+        box-shadow: var(--shadow-xs);
+        padding: 32px;
+        border: 1px solid var(--border-color);
+    }
+
+    .form-section-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .premium-label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .premium-label i {
+        color: var(--gbg-red-text);
+        font-size: 0.9rem;
+    }
+
+    .premium-input {
+        border: 1.5px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        background-color: var(--bg-subtle);
+        transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        width: 100%;
+    }
+
+    .premium-input:focus {
+        border-color: var(--gbg-red);
+        box-shadow: 0 0 0 3px var(--gbg-red-ring);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        outline: none;
+    }
+
+    .premium-select {
+        border: 1.5px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        width: 100%;
+        background-color: var(--bg-subtle);
+    }
+
+    .premium-select:focus {
+        border-color: var(--gbg-red);
+        box-shadow: 0 0 0 3px var(--gbg-red-ring);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        outline: none;
+    }
+
+    /* File upload */
+    .file-upload-wrapper {
+        border: 2px dashed var(--border-strong);
+        border-radius: 12px;
+        background-color: var(--bg-subtle);
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        position: relative;
+    }
+
+    .file-upload-wrapper:hover {
+        border-color: var(--gbg-red);
+        background: var(--gbg-red-soft);
+    }
+
+    .file-upload-wrapper input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    .file-upload-icon { font-size: 2rem; color: var(--text-muted); margin-bottom: 6px; }
+    .file-upload-text { font-size: 0.85rem; color: var(--text-secondary); }
+
+    /* Buttons */
+    .btn-create {
+        background: var(--gbg-red);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 28px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(212, 33, 47, 0.25);
+    }
+
+    .btn-create:hover {
+        background: var(--gbg-red-hover);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(212, 33, 47, 0.35);
+    }
+
+    .btn-back {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 10px 24px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+
+    .result-box {
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-top: 16px;
+        display: none;
+    }
+
+    .result-success { background: var(--status-success-bg); color: var(--status-success-text); border: 1px solid var(--status-success-border); }
+    .result-error   { background: var(--status-danger-bg); color: var(--status-danger-text); border: 1px solid var(--status-danger-border); }
+
+    .text-danger { font-size: 0.8rem; margin-top: 4px; display: block; }
+</style>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="create-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="gbg-banner-icon">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Create Employee</h3>
+                        <p class="text-white-50 mb-0 small">Fill in the details to add a new employee</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="form-card">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <form id="createForm" enctype="multipart/form-data">
+
+                    <div class="form-section-title"><i class="bi bi-person me-1"></i> Basic Information</div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="premium-label">
+                                <i class="bi bi-person-fill"></i>First Name
+                            </label>
+                            <input asp-for="FirstName" class="premium-input form-control" placeholder="e.g. Ahmed" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="premium-label">
+                                <i class="bi bi-person-fill"></i>Last Name
+                            </label>
+                            <input asp-for="LastName" class="premium-input form-control" placeholder="e.g. Mohamed" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Salary" class="premium-label">
+                                <i class="bi bi-wallet2"></i>Salary (EGP)
+                            </label>
+                            <input asp-for="Salary" class="premium-input form-control" placeholder="e.g. 15000" />
+                            <span asp-validation-for="Salary" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="bi bi-image me-1"></i> Profile Photo</div>
+
+                    <div class="file-upload-wrapper mb-4">
+                        <input type="file" asp-for="ImageFile" class="form-control" />
+                        <div class="file-upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                        <div class="file-upload-text">Click or drag to upload employee photo</div>
+                        <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">JPG, PNG, GIF up to 5MB</div>
+                    </div>
+
+                    <div class="form-section-title"><i class="bi bi-diagram-3 me-1"></i> Assignment</div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="ManagerId" class="premium-label">
+                                <i class="bi bi-person-badge"></i>Manager
+                            </label>
+                            <select asp-items="ViewBag._Managers" asp-for="ManagerId" class="premium-select form-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DepartmentId" class="premium-label">
+                                <i class="bi bi-building"></i>Department
+                            </label>
+                            <select asp-items="ViewBag._Departments" asp-for="DepartmentId" class="premium-select form-select"></select>
+                        </div>
+                    </div>
+
+                    <div id="createResult" class="result-box"></div>
+
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+                        <button type="submit" class="btn-create">
+                            <i class="bi bi-check-circle-fill"></i> Create Employee
+                        </button>
+                        <a href="@backUrl" class="btn-back">
+                            <i class="bi bi-arrow-left-circle-fill"></i> Back
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            $("#createForm").submit(function (e) {
+                e.preventDefault();
+                var formData = new FormData(this);
+                var $btn = $(this).find('button[type="submit"]');
+                $btn.prop('disabled', true).html('<i class="bi bi-hourglass-split me-1"></i> Creating...');
+
+                $.ajax({
+                    url: '@Url.Action("Create", "Employee")',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        var box = $("#createResult");
+                        if (response.success) {
+                            box.removeClass('result-error').addClass('result-success')
+                               .html('<i class="bi bi-check-circle-fill me-2"></i>' + response.message)
+                               .show();
+                        } else {
+                            box.removeClass('result-success').addClass('result-error')
+                               .html('<i class="bi bi-exclamation-circle-fill me-2"></i>' + response.message)
+                               .show();
+                        }
+                    },
+                    error: function () {
+                        $("#createResult").removeClass('result-success').addClass('result-error')
+                            .html('<i class="bi bi-exclamation-circle-fill me-2"></i> Server Error!').show();
+                    },
+                    complete: function () {
+                        $btn.prop('disabled', false).html('<i class="bi bi-check-circle-fill"></i> Create Employee');
+                    }
+                });
+            });
+        });
+    </script>
+}

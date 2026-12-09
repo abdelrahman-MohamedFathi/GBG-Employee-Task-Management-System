@@ -1,0 +1,240 @@
+@model AssignTask
+
+@{
+    var EmployeeTasksId = Model.AssignTaskId;
+    var fallbackUrl = User.IsInRole("Employee")
+        ? Url.Action("MyProfile", "Employee")
+        : Url.Action("Tasks", "Employee", new { id = Model.EmployeeId });
+    var backUrl = NavContext.ResolveReturnUrl(
+        User,
+        ViewBag.ReturnUrl as string,
+        Context.Request.Path,
+        fallbackUrl);
+}
+
+<style>
+    .edittask-header {
+        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 6px solid var(--gbg-red);
+        color: #fff;
+        padding: 22px 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .edittask-header::after {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 240px;
+        height: 240px;
+        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .form-card {
+        background: var(--bg-surface);
+        border-radius: 18px;
+        box-shadow: var(--shadow-xs);
+        padding: 32px;
+        border: 1px solid var(--border-color);
+    }
+
+    .premium-label {
+        font-weight: 600;
+        font-size: 0.87rem;
+        color: var(--text-secondary);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .premium-label i { color: var(--gbg-red-text); }
+
+    .premium-input {
+        border: 1.5px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        width: 100%;
+        background: var(--bg-subtle);
+    }
+
+    .premium-input:focus {
+        border-color: var(--gbg-red);
+        box-shadow: 0 0 0 3px var(--gbg-red-ring);
+        outline: none;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+    }
+
+    .premium-select {
+        border: 1.5px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        width: 100%;
+        background: var(--bg-subtle);
+        transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .premium-select:focus {
+        border-color: var(--gbg-red);
+        box-shadow: 0 0 0 3px var(--gbg-red-ring);
+        outline: none;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+    }
+
+    /* Status color hint */
+    .status-hint {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .status-hint-chip {
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .hint-completed  { background: var(--status-success-bg); color: var(--status-success-text); border: 1px solid var(--status-success-border); }
+    .hint-inprogress { background: var(--status-info-bg); color: var(--status-info-text); border: 1px solid var(--status-info-border); }
+    .hint-pending    { background: var(--status-warning-bg); color: var(--status-warning-text); border: 1px solid var(--status-warning-border); }
+
+    .btn-update {
+        background: var(--gbg-red);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 28px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(212, 33, 47, 0.25);
+    }
+
+    .btn-update:hover {
+        background: var(--gbg-red-hover);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(212, 33, 47, 0.35);
+    }
+
+    .btn-back {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 10px 24px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+
+    .text-danger { font-size: 0.8rem; margin-top: 4px; display: block; }
+</style>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <!-- Header -->
+            <div class="edittask-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="gbg-banner-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <div>
+                        <p class="text-white-50 small mb-0 text-uppercase fw-semibold">Updating Task</p>
+                        <h4 class="fw-bold mb-1">@Model.Title</h4>
+                        <span class="gbg-banner-chip">
+                            <i class="bi bi-hash"></i>
+                            <span>Task #@Model.AssignTaskId</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="form-card">
+                <form asp-action="EditTask">
+
+                    <div class="mb-4">
+                        <label asp-for="Title" class="premium-label">
+                            <i class="bi bi-card-text"></i> Task Title
+                        </label>
+                        <input asp-for="Title" class="premium-input form-control" placeholder="Enter task title" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="premium-label">
+                            <i class="bi bi-text-paragraph"></i> Description
+                        </label>
+                        <input asp-for="Description" class="premium-input form-control" placeholder="Enter description" />
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-5">
+                        <label asp-for="Status" class="premium-label">
+                            <i class="bi bi-flag-fill"></i> Status
+                        </label>
+                        <select asp-for="Status" asp-items="ViewBag.StatusList" class="premium-select form-select"></select>
+                        <div class="status-hint mt-2">
+                            <span class="status-hint-chip hint-pending">Pending</span>
+                            <span class="status-hint-chip hint-inprogress">In Progress</span>
+                            <span class="status-hint-chip hint-completed">Completed</span>
+                        </div>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <input type="hidden" asp-for="EmployeeId" />
+                    <input type="hidden" asp-for="AssignTaskId" />
+                    <input type="hidden" name="returnUrl" value="@backUrl" />
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn-update">
+                            <i class="bi bi-check-circle-fill"></i> Update Task
+                        </button>
+                        <a href="@backUrl" class="btn-back">
+                            <i class="bi bi-arrow-left-circle-fill"></i> Back
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}

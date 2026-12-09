@@ -1,0 +1,93 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Error";
+    var errorCode = ViewBag.ErrorCode ?? 500;
+    var errorMessage = ViewBag.ErrorMessage ?? "An unexpected error occurred while processing your request.";
+    var safeFallbackUrl = NavContext.GetRoleDefaultUrl(User);
+}
+
+@section Styles {
+    <style>
+        .gbg-error-wrap {
+            min-height: calc(100vh - var(--topbar-height) - 140px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 0;
+        }
+
+        .gbg-error-card {
+            width: 100%;
+            max-width: 520px;
+            padding: 32px 28px;
+            text-align: center;
+        }
+
+        .gbg-error-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 18px auto;
+            border-radius: var(--radius-lg);
+            background-color: var(--status-danger-bg);
+            color: var(--status-danger-text);
+            border: 1px solid var(--status-danger-border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .gbg-error-code {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background-color: var(--gbg-red-soft);
+            color: var(--gbg-red-text);
+            border: 1px solid var(--gbg-red-border);
+            margin-bottom: 12px;
+        }
+
+        .gbg-error-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            margin: 0 0 8px 0;
+        }
+
+        .gbg-error-message {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin: 0 0 24px 0;
+        }
+    </style>
+}
+
+<div class="gbg-error-wrap">
+    <section class="gbg-card gbg-error-card" aria-labelledby="errorHeading">
+        <div class="gbg-error-icon" aria-hidden="true">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+
+        <div>
+            <span class="gbg-error-code">Error @errorCode</span>
+        </div>
+
+        <h1 class="gbg-error-title" id="errorHeading">Something Went Wrong</h1>
+        <p class="gbg-error-message">@errorMessage</p>
+
+        <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
+            <a href="@safeFallbackUrl" class="gbg-btn gbg-btn-primary">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </section>
+</div>

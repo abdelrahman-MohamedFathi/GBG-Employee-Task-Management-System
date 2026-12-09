@@ -1,0 +1,224 @@
+@using DAL.Models
+@model AssignTask
+
+@{
+    ViewData["Title"] = "Assign Task";
+    var backUrl = NavContext.ResolveReturnUrl(
+        User,
+        ViewBag.ReturnUrl as string,
+        Context.Request.Path,
+        Url.Action("Index", "AssignTask"));
+}
+
+<!-- Premium Scoped Styles for Create Task Screen -->
+<style>
+    :root {
+        --brand-red: #D4212D;
+        --brand-dark: #5A5A5B;
+        --card-bg-light: #ffffff;
+        --card-bg-dark: #1e1e1e;
+        --input-focus-border: #D4212D;
+        --input-focus-bg-light: #fdf2f3;
+        --input-focus-bg-dark: #2c1a1b;
+    }
+
+    .form-container {
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    .premium-form-card {
+        background: var(--card-bg-light);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    body.dark-mode .premium-form-card {
+        background: var(--card-bg-dark);
+        border-solid: 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .dashboard-header-title {
+        border-left: 5px solid var(--brand-red);
+        padding-left: 15px;
+        font-weight: 700;
+    }
+
+    /* Modern Styled Inputs */
+    .premium-form-card .form-control {
+        border-radius: 8px;
+        border: 1.5px solid rgba(0, 0, 0, 0.1);
+        padding: 12px 16px;
+        transition: all 0.2s ease;
+        background-color: transparent;
+        color: inherit;
+    }
+
+    body.dark-mode .premium-form-card .form-control {
+        border: 1.5px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .premium-form-card .form-control:focus {
+        border-color: var(--input-focus-border) !important;
+        background-color: var(--input-focus-bg-light) !important;
+        box-shadow: 0 0 0 4px rgba(212, 33, 45, 0.1) !important;
+        color: #000000;
+    }
+
+    body.dark-mode .premium-form-card .form-control:focus {
+        background-color: var(--input-focus-bg-dark) !important;
+        color: #ffffff;
+    }
+
+    /* Form Labels */
+    .premium-form-card .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--brand-dark);
+    }
+
+    body.dark-mode .premium-form-card .form-label {
+        color: #cccccc;
+    }
+
+    /* Action Buttons */
+    .btn-brand-primary {
+        background-color: var(--brand-red);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 10px 24px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(212, 33, 45, 0.2);
+    }
+
+    .btn-brand-primary:hover {
+        background-color: #b01822;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(212, 33, 45, 0.3);
+    }
+
+    .btn-brand-secondary {
+        background-color: transparent;
+        color: var(--brand-dark);
+        border: 2px solid var(--brand-dark);
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 22px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-brand-secondary:hover {
+        background-color: var(--brand-dark);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    body.dark-mode .btn-brand-secondary {
+        color: #f0f0f0;
+        border-color: #f0f0f0;
+    }
+
+    body.dark-mode .btn-brand-secondary:hover {
+        background-color: #f0f0f0;
+        color: #121212;
+    }
+</style>
+
+<div class="form-container mt-4">
+    <!-- Header title -->
+    <div class="mb-4">
+        <h2 class="dashboard-header-title text-secondary mb-1">Assign Task to Employee</h2>
+        <p class="text-muted small">Create a new task and assign it to employee: <strong>@ViewBag.EmployeeName</strong></p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card premium-form-card p-4">
+        <form id="createTaskForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="form-group mb-4">
+                <label asp-for="Title" class="form-label">Task Title</label>
+                <input asp-for="Title" class="form-control" placeholder="e.g., Complete Quarterly Financial Report" required />
+                <span asp-validation-for="Title" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <div class="form-group mb-4">
+                <label asp-for="Description" class="form-label">Task Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe the task instructions, goals, and expectations..." required></textarea>
+                <span asp-validation-for="Description" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <input type="hidden" asp-for="EmployeeId" value="@ViewBag._EmployeeId" />
+            <input type="hidden" asp-for="Status" value="Pending" />
+
+            <div id="taskResult" class="mb-3"></div>
+
+            <!-- Action buttons -->
+            <div class="d-flex justify-content-end gap-3 mt-4">
+                <a href="@backUrl" class="btn btn-brand-secondary d-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-brand-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle"></i> Assign Task
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Elegant placeholder tooltips
+            $('input, textarea').each(function () {
+                var fieldName = $(this).attr('placeholder');
+                $(this).attr('title', fieldName);
+            });
+
+            // Modern Ajaxy submit
+            $("#createTaskForm").submit(function (e) {
+                if (!$(this).valid()) return;
+                e.preventDefault();
+
+                $.ajax({
+                    url: '@Url.Action("CreateEmplyeeTask", "AssignTask")',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $("#taskResult").html(`
+                                <div class="alert alert-success d-flex align-items-center gap-2 rounded-3 border-0 py-3 shadow-sm">
+                                    <i class="bi bi-check-circle-fill fs-5"></i>
+                                    <div>${response.message}</div>
+                                </div>
+                            `);
+                            $("#createTaskForm")[0].reset();
+                        } else {
+                            $("#taskResult").html(`
+                                <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3 border-0 py-3 shadow-sm">
+                                    <i class="bi bi-exclamation-circle-fill fs-5"></i>
+                                    <div>${response.message}</div>
+                                </div>
+                            `);
+                        }
+                    },
+                    error: function () {
+                        $("#taskResult").html(`
+                            <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3 border-0 py-3 shadow-sm">
+                                <i class="bi bi-exclamation-circle-fill fs-5"></i>
+                                <div>Server Error! Failed to process request.</div>
+                            </div>
+                        `);
+                    }
+                });
+            });
+        });
+    </script>
+}

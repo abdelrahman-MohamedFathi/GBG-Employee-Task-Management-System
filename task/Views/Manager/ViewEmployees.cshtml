@@ -1,0 +1,231 @@
+@model IEnumerable<Employee>
+
+@{
+    ViewData["Title"] = "Direct Reports";
+    var currentUrl = NavContext.GetCurrentLocalUrl(Context.Request, User);
+    var backUrl = NavContext.ResolveReturnUrl(User, ViewBag.ReturnUrl as string, Context.Request.Path, Url.Action("Index", "Manager"));
+}
+
+<!-- Embedded Scoped Styling for Direct Reports Dashboard -->
+<style>
+    :root {
+        --brand-red: #D4212D;
+        --brand-dark: #5A5A5B;
+        --card-bg-light: #ffffff;
+        --card-bg-dark: #1e1e1e;
+    }
+
+    .premium-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .dashboard-header-title {
+        border-left: 5px solid var(--brand-red);
+        padding-left: 15px;
+        font-weight: 700;
+    }
+
+    .premium-table-card {
+        background: var(--card-bg-light);
+        border-radius: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    body.dark-mode .premium-table-card {
+        background: var(--card-bg-dark);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .premium-table thead {
+        background: #1f1f1f;
+        color: #ffffff;
+    }
+
+    body.dark-mode .premium-table thead {
+        background: #121212;
+    }
+
+    .premium-table th {
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        padding: 16px;
+        border: none;
+    }
+
+    .premium-table td {
+        padding: 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    body.dark-mode .premium-table td {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .premium-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .premium-table tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .premium-table tbody tr:hover {
+        background-color: rgba(212, 33, 45, 0.02) !important;
+    }
+
+    body.dark-mode .premium-table tbody tr:hover {
+        background-color: rgba(255, 255, 255, 0.02) !important;
+    }
+
+    /* Buttons */
+    .btn-brand-primary {
+        background-color: var(--brand-red);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 16px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(212, 33, 45, 0.2);
+    }
+
+    .btn-brand-primary:hover {
+        background-color: #b01822;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(212, 33, 45, 0.3);
+    }
+
+    .btn-brand-secondary {
+        background-color: var(--brand-dark);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 16px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-brand-secondary:hover {
+        background-color: #474748;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .btn-back {
+        background-color: transparent;
+        color: var(--brand-dark);
+        border: 2px solid var(--brand-dark);
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 20px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+        background-color: var(--brand-dark);
+        color: #ffffff;
+    }
+
+    body.dark-mode .btn-back {
+        color: #f0f0f0;
+        border-color: #f0f0f0;
+    }
+
+    body.dark-mode .btn-back:hover {
+        background-color: #f0f0f0;
+        color: #121212;
+    }
+</style>
+
+<div class="premium-container mt-4">
+    <!-- Header Page title -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="dashboard-header-title text-secondary mb-1">Direct Reports List</h2>
+            <p class="text-muted small mb-0">Manage employees reporting directly to this manager profile.</p>
+        </div>
+        <div class="small badge bg-dark text-light p-2 rounded-pill px-3">
+            Total Team: @Model.Count() Employees
+        </div>
+    </div>
+
+    <!-- Premium List Table -->
+    <div class="card premium-table-card p-4">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people display-4 mb-3 d-block text-muted"></i>
+                <h5>No Team Members Assigned</h5>
+                <p class="small">There are currently no employees reporting to this manager.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table premium-table align-middle text-center">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Employee ID</th>
+                            <th>Full Name</th>
+                            <th>Department</th>
+                            <th>Salary</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emp in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="@(string.IsNullOrEmpty(emp.ImagePath) ? Url.Content("~/Files/Images/man.png") : Url.Content("~/" + emp.ImagePath.Replace("\\", "/")))" 
+                                         class="rounded-circle border shadow-sm"
+                                         style="width:48px; height:48px; object-fit:cover;"
+                                         alt="@emp.FullName"
+                                         onerror="this.src='/Files/Images/man.png'" />
+                                </td>
+                                
+                                <td class="fw-bold">#@emp.EmployeeId</td>
+                                
+                                <td class="fw-bold text-start ps-4">@emp.FullName</td>
+                                
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        @(emp.Department?.DepartmentName ?? "Not Assigned")
+                                    </span>
+                                </td>
+                                
+                                <td class="fw-semibold">@emp.Salary.ToString("C0")</td>
+                                
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-controller="AssignTask" asp-action="CreateEmplyeeTask" asp-route-id="@emp.EmployeeId" asp-route-returnUrl="@currentUrl"
+                                           class="btn btn-brand-primary btn-sm d-flex align-items-center gap-1">
+                                            <i class="bi bi-plus-circle"></i> Add Task
+                                        </a>
+                                        <a asp-controller="Employee" asp-action="Tasks" asp-route-id="@emp.EmployeeId" asp-route-returnUrl="@currentUrl"
+                                           class="btn btn-brand-secondary btn-sm d-flex align-items-center gap-1">
+                                            <i class="bi bi-eye"></i> View Tasks
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Back Button -->
+    <div class="d-flex justify-content-center my-4">
+        <a href="@backUrl" class="btn btn-back d-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left"></i> Back to Managers
+        </a>
+    </div>
+</div>

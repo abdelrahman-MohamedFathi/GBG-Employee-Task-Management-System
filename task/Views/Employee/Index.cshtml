@@ -1,0 +1,502 @@
+@model IEnumerable<Employee>
+
+@{
+    var currentUrl = NavContext.GetCurrentLocalUrl(Context.Request, User);
+}
+
+<style>
+    /* Header Banner (GBG Red / Charcoal / White) */
+    .emp-header-banner {
+        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 6px solid var(--gbg-red);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        padding: 28px 32px;
+        margin-bottom: 28px;
+    }
+
+    .emp-header-banner::after {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 320px;
+        height: 320px;
+        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    /* Stat mini-cards */
+    .mini-stat {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 12px 20px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    /* Search bar */
+    .search-wrapper {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        box-shadow: var(--shadow-xs);
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .search-wrapper .form-control {
+        border-radius: 10px;
+        border: 1.5px solid var(--border-strong);
+        background-color: var(--bg-subtle);
+        color: var(--text-primary);
+        padding: 8px 14px;
+        font-size: 0.9rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-wrapper .form-control:focus {
+        border-color: var(--gbg-red);
+        box-shadow: 0 0 0 3px var(--gbg-red-ring);
+    }
+
+    /* Premium Table */
+    .premium-table-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+    }
+
+    .premium-table {
+        color: var(--text-primary);
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text-primary);
+        --bs-table-hover-bg: var(--bg-hover);
+        --bs-table-hover-color: var(--text-primary);
+    }
+
+    .premium-table thead {
+        background: #18181b;
+        color: #fff;
+    }
+
+    body.dark-mode .premium-table thead {
+        background: #111114;
+    }
+
+    .premium-table th {
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        padding: 14px 16px;
+        border: none;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .premium-table td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.92rem;
+        color: var(--text-primary);
+    }
+
+    .premium-table tr:last-child td { border-bottom: none; }
+
+    .premium-table tbody tr {
+        transition: background 0.18s;
+    }
+
+    .premium-table tbody tr:hover {
+        background: var(--bg-hover) !important;
+    }
+
+    /* Employee avatar */
+    .emp-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2.5px solid var(--border-strong);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+        transition: transform 0.2s;
+    }
+
+    .emp-avatar:hover { transform: scale(1.1); }
+
+    /* Name badge */
+    .name-badge {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* Salary chip */
+    .salary-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        background: var(--status-success-bg);
+        color: var(--status-success-text);
+        border: 1px solid var(--status-success-border);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    /* Task count badge */
+    .task-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        background: var(--gbg-red-soft);
+        color: var(--gbg-red-text);
+        border: 1px solid var(--gbg-red-border);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    /* Action buttons */
+    .emp-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(84px, 1fr));
+        gap: 6px;
+        max-width: 200px;
+        margin: 0 auto;
+    }
+
+    .emp-action-form {
+        margin: 0;
+        display: flex;
+    }
+
+    .emp-actions-grid .btn-act {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .btn-act {
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 6px 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: none;
+        transition: all 0.2s;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    @@media (max-width: 767.98px) {
+        .emp-actions-grid {
+            grid-template-columns: repeat(2, minmax(72px, 1fr));
+            gap: 5px;
+            max-width: 168px;
+        }
+
+        .emp-actions-grid .btn-act {
+            padding: 5px 8px;
+            font-size: 0.75rem;
+            gap: 4px;
+        }
+    }
+
+    .btn-act-edit {
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+    }
+    .btn-act-edit:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+        transform: translateY(-1px);
+    }
+
+    .btn-act-tasks {
+        background: var(--status-warning-bg);
+        color: var(--status-warning-text);
+        border: 1px solid var(--status-warning-border);
+    }
+    .btn-act-tasks:hover {
+        filter: brightness(0.96);
+        color: var(--status-warning-text);
+        transform: translateY(-1px);
+    }
+
+    .btn-act-dept {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+    }
+    .btn-act-dept:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        border-color: var(--text-muted);
+        transform: translateY(-1px);
+    }
+
+    .btn-act-search {
+        background: var(--gbg-red-soft);
+        color: var(--gbg-red-text);
+        border: 1px solid var(--gbg-red-border);
+    }
+    .btn-act-search:hover {
+        background: var(--gbg-red);
+        color: #ffffff;
+        border-color: var(--gbg-red);
+        transform: translateY(-1px);
+    }
+
+    .btn-act-delete {
+        background: var(--status-danger-bg);
+        color: var(--status-danger-text);
+        border: 1px solid var(--status-danger-border);
+    }
+    .btn-act-delete:hover {
+        background: #DC2626;
+        border-color: #DC2626;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    /* Add employee button */
+    .btn-add-emp {
+        background: var(--gbg-red);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(212, 33, 47, 0.25);
+        text-decoration: none;
+    }
+
+    .btn-add-emp:hover {
+        background: var(--gbg-red-hover);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(212, 33, 47, 0.35);
+    }
+
+    .btn-toggle-actions {
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 9px 18px;
+        font-weight: 600;
+        font-size: 0.87rem;
+        transition: all 0.2s;
+    }
+
+    .btn-toggle-actions:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+        transform: translateY(-1px);
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity:0; transform:translateY(16px); }
+        to   { opacity:1; transform:translateY(0); }
+    }
+
+    .animate-row td {
+        animation: fadeInUp 0.3s ease both;
+    }
+</style>
+
+<div class="container-fluid px-3 px-md-4 mt-4">
+
+    <!-- Header Banner -->
+    <div class="emp-header-banner">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">
+                    <i class="bi bi-people-fill me-2" style="color:#fca5a5;"></i>Employees
+                </h2>
+                <p class="mb-0 text-white-50 small">Manage all employees, their tasks, departments and information.</p>
+            </div>
+            <div class="d-flex gap-3 flex-wrap">
+                <div class="mini-stat">
+                    <div class="small text-white-50">Total</div>
+                    <div class="fw-bold fs-5">@Model.Count()</div>
+                </div>
+                <div class="mini-stat">
+                    <div class="small text-white-50">Tasks Assigned</div>
+                    <div class="fw-bold fs-5">@Model.Sum(e => e.AssignedTasks?.Count ?? 0)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar Row -->
+    <div class="search-wrapper">
+        <form method="get" class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
+            <div class="input-group" style="max-width:300px;">
+                <span class="input-group-text border-end-0 bg-white border" style="border-radius:10px 0 0 10px;">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="number" name="searchId"
+                       class="form-control border-start-0"
+                       style="border-radius:0 10px 10px 0;"
+                       placeholder="Search by Employee ID" />
+            </div>
+            <button type="submit" class="btn-act btn-act-search" style="padding:8px 18px; font-size:0.88rem;">
+                <i class="bi bi-search"></i> Search
+            </button>
+            <a href="@Url.Action("Index", "Employee")" class="btn-act btn-act-edit" style="padding:8px 14px; font-size:0.88rem;">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </a>
+        </form>
+        <div class="d-flex gap-2">
+            <a asp-controller="Employee" asp-action="Create" asp-route-returnUrl="@currentUrl" class="btn-add-emp">
+                <i class="bi bi-person-plus-fill"></i> Add Employee
+            </a>
+            <button class="btn-toggle-actions" id="toggleActionsBtn">
+                <i class="bi bi-eye-slash-fill me-1"></i> Actions
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="premium-table-card">
+        <div class="table-responsive">
+            <table class="table premium-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-person me-1"></i> Photo</th>
+                        <th><i class="bi bi-hash me-1"></i> ID</th>
+                        <th>Full Name</th>
+                        <th><i class="bi bi-wallet2 me-1"></i> Salary</th>
+                        <th><i class="bi bi-person-badge me-1"></i> Manager</th>
+                        <th><i class="bi bi-building me-1"></i> Department</th>
+                        <th><i class="bi bi-list-task me-1"></i> Tasks</th>
+                        <th class="action-buttons text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="animate-row">
+                            <td>
+                                @if (string.IsNullOrEmpty(item.ImagePath))
+                                {
+                                    <img src="~/Files/Images/DefaultEmployee.jpg" class="emp-avatar" alt="Employee" />
+                                }
+                                else
+                                {
+                                    <img src="~/@item.ImagePath" class="emp-avatar" alt="@item.FullName" />
+                                }
+                            </td>
+                            <td>
+                                <span style="font-weight:600; color:var(--text-muted); font-size:0.88rem; white-space:nowrap;">#@item.EmployeeId</span>
+                            </td>
+                            <td>
+                                <span class="name-badge">@item.FullName</span>
+                            </td>
+                            <td>
+                                <span class="salary-chip">@item.Salary.ToString("N0") EGP</span>
+                            </td>
+                            <td>
+                                <div style="font-size:0.88rem; color:var(--text-secondary);">
+                                    <i class="bi bi-person-fill me-1 text-muted"></i>@item.Manager.FullName
+                                </div>
+                            </td>
+                            <td>
+                                <span style="font-size:0.88rem; color:var(--text-secondary);">
+                                    <i class="bi bi-building me-1 text-muted"></i>@item.Department.DepartmentName
+                                </span>
+                            </td>
+                            <td>
+                                <span class="task-count">
+                                    <i class="bi bi-list-check me-1"></i>@(item.AssignedTasks?.Count ?? 0)
+                                </span>
+                            </td>
+                            <td class="action-buttons">
+                                <div class="emp-actions-grid">
+                                    <a asp-controller="Employee" asp-action="Edit" asp-route-Id="@item.EmployeeId" asp-route-returnUrl="@currentUrl"
+                                       class="btn-act btn-act-edit" title="Edit Employee">
+                                        <i class="bi bi-pencil-fill"></i>
+                                        <span>Edit</span>
+                                    </a>
+                                    <a asp-controller="Employee" asp-action="Tasks" asp-route-Id="@item.EmployeeId" asp-route-returnUrl="@currentUrl"
+                                       class="btn-act btn-act-tasks" title="Employee Tasks">
+                                        <i class="bi bi-list-task"></i>
+                                        <span>Tasks</span>
+                                    </a>
+                                    <a asp-controller="Employee" asp-action="ViewDepartment" asp-route-Id="@item.EmployeeId" asp-route-returnUrl="@currentUrl"
+                                       class="btn-act btn-act-dept" title="View Department">
+                                        <i class="bi bi-building"></i>
+                                        <span>Dept</span>
+                                    </a>
+                                    <form asp-controller="Employee" asp-action="Delete" method="post" class="emp-action-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.EmployeeId" />
+                                        <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                        <button type="button" class="btn-act btn-act-delete"
+                                                onclick="confirmDelete(this)" title="Delete Employee">
+                                            <i class="bi bi-trash3-fill"></i>
+                                            <span>Delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people display-4 d-block mb-3 text-secondary"></i>
+                <h5>No Employees Found</h5>
+                <p class="small">Try adjusting your search or add a new employee.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('toggleActionsBtn').addEventListener('click', function () {
+            document.querySelectorAll('.action-buttons').forEach(el => {
+                el.style.display = (el.style.display === 'none') ? '' : 'none';
+            });
+        });
+
+        function confirmDelete(btn) {
+            if (confirm('Are you sure you want to delete this Employee?')) {
+                btn.closest('form').submit();
+            }
+        }
+    </script>
+}

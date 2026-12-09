@@ -1,0 +1,408 @@
+@model DAL.Models.Employee
+
+@{
+    ViewData["Title"] = "My Profile";
+    var currentUrl = NavContext.GetCurrentLocalUrl(Context.Request, User);
+}
+
+<style>
+    .emp-profile-header {
+        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 6px solid var(--gbg-red);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        padding: 28px 32px;
+        margin-bottom: 24px;
+    }
+
+    .emp-profile-header::after {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .profile-avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .badge-emp {
+        background: rgba(212, 33, 47, 0.16);
+        color: #fca5a5;
+        border: 1px solid rgba(212, 33, 47, 0.35);
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .stat-card {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-xs);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .info-item:last-child { border-bottom: none; }
+
+    .info-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--gbg-red-soft);
+        color: var(--gbg-red-text);
+        border: 1px solid var(--gbg-red-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .info-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1px; }
+    .info-value { font-weight: 600; color: var(--text-primary); font-size: 0.92rem; }
+
+    .custom-progress {
+        height: 10px;
+        border-radius: 6px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    .custom-progress-bar {
+        background: linear-gradient(90deg, var(--gbg-red) 0%, #ff4d5a 100%);
+        border-radius: 6px;
+        transition: width 1.2s ease-in-out;
+        box-shadow: 0 2px 6px rgba(212, 33, 47, 0.3);
+    }
+
+    /* Tasks Table */
+    .premium-table-card {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+    }
+
+    .premium-table {
+        color: var(--text-primary);
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text-primary);
+        --bs-table-hover-bg: var(--bg-hover);
+        --bs-table-hover-color: var(--text-primary);
+    }
+
+    .premium-table thead {
+        background: #18181b;
+        color: #fff;
+    }
+
+    body.dark-mode .premium-table thead {
+        background: #111114;
+    }
+
+    .premium-table th {
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        padding: 14px 16px;
+        border: none;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+    }
+
+    .premium-table td {
+        padding: 13px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+
+    .premium-table tr:last-child td { border-bottom: none; }
+
+    .premium-table tbody tr:hover {
+        background: var(--bg-hover) !important;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .status-completed { background: var(--status-success-bg); color: var(--status-success-text); border: 1px solid var(--status-success-border); }
+    .status-in-progress { background: var(--status-info-bg); color: var(--status-info-text); border: 1px solid var(--status-info-border); }
+    .status-pending { background: var(--status-warning-bg); color: var(--status-warning-text); border: 1px solid var(--status-warning-border); }
+
+    .btn-edit-task {
+        background: var(--status-warning-bg);
+        color: var(--status-warning-text);
+        border: 1px solid var(--status-warning-border);
+        border-radius: 8px;
+        padding: 5px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-edit-task:hover {
+        filter: brightness(0.96);
+        color: var(--status-warning-text);
+        transform: translateY(-1px);
+    }
+
+    .page-link {
+        border-radius: 8px !important;
+        margin: 0 2px;
+        border: 1px solid var(--border-color) !important;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.87rem;
+        padding: 5px 12px;
+    }
+
+    .page-link:hover {
+        background: var(--bg-hover);
+        color: var(--gbg-red-text);
+    }
+
+    .page-item.active .page-link {
+        background: var(--gbg-red) !important;
+        border-color: var(--gbg-red) !important;
+        color: #fff !important;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- Profile Header -->
+            <div class="emp-profile-header">
+                <div class="d-flex align-items-center gap-4 flex-wrap">
+                    <img src="@(string.IsNullOrEmpty(Model.ImagePath)
+                                    ? Url.Content("~/Files/Images/DefaultEmployee.jpg")
+                                    : Url.Content("~/" + Model.ImagePath.Replace("\\","/")))"
+                         class="profile-avatar"
+                         alt="@Model.FullName"
+                         onerror="this.src='/Files/Images/DefaultEmployee.jpg'" />
+
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <h2 class="fw-bold mb-0">@Model.FullName</h2>
+                            <span class="badge-emp"><i class="bi bi-person-badge-fill me-1"></i>Employee</span>
+                        </div>
+                        <p class="mb-0 text-white-50 small">
+                            <i class="bi bi-hash me-1"></i> ID: <strong>@Model.EmployeeId</strong>
+                        </p>
+                        <p class="mb-0 text-white-50 small mt-1">
+                            <i class="bi bi-envelope-fill me-1"></i> @(Model.User?.Email ?? "No Email")
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info & Progress Row -->
+            @{
+                var completed = Model.AssignedTasks?.Count(t => t.Status == "Completed") ?? 0;
+                var total = Model.AssignedTasks?.Count() ?? 0;
+                var progress = total > 0 ? (int)((double)completed / total * 100) : 0;
+            }
+
+            <div class="row g-4 mb-4">
+                <!-- Personal Info -->
+                <div class="col-md-6">
+                    <div class="stat-card p-4 h-100">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-info-circle-fill me-2" style="color: var(--gbg-red-text);"></i>Personal Information
+                        </h5>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="bi bi-envelope-fill"></i></div>
+                            <div>
+                                <div class="info-label">Email</div>
+                                <div class="info-value">@(Model.User?.Email ?? "—")</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="bi bi-building"></i></div>
+                            <div>
+                                <div class="info-label">Department</div>
+                                <div class="info-value">@(Model.Department?.DepartmentName ?? "Not Assigned")</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="bi bi-person-badge-fill"></i></div>
+                            <div>
+                                <div class="info-label">Manager</div>
+                                <div class="info-value">@(Model.Manager?.FullName ?? "—")</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="bi bi-wallet2"></i></div>
+                            <div>
+                                <div class="info-label">Monthly Salary</div>
+                                <div class="info-value">@Model.Salary.ToString("N0") EGP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task Progress -->
+                <div class="col-md-6">
+                    <div class="stat-card p-4 h-100">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-pie-chart-fill me-2" style="color: var(--gbg-red-text);"></i>Task Progress
+                        </h5>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted small">Completion Rate</span>
+                            <span class="fw-bold fs-5" style="color: var(--gbg-red-text);">@progress%</span>
+                        </div>
+                        <div class="custom-progress mb-4">
+                            <div class="custom-progress-bar" role="progressbar"
+                                 style="width:@progress%"
+                                 aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+
+                        <div class="row g-2 text-center">
+                            <div class="col-4">
+                                <div class="gbg-kpi-box">
+                                    <div class="small text-muted">Total</div>
+                                    <div class="fw-bold fs-5">@total</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="gbg-kpi-box gbg-kpi-box-success">
+                                    <div class="small">Done</div>
+                                    <div class="fw-bold fs-5">@completed</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="gbg-kpi-box gbg-kpi-box-warning">
+                                    <div class="small">Pending</div>
+                                    <div class="fw-bold fs-5">@(total - completed)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div class="premium-table-card">
+                <div class="d-flex justify-content-between align-items-center p-4 pb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0"><i class="bi bi-list-task me-2" style="color: var(--gbg-red-text);"></i>My Tasks</h5>
+                        <p class="small text-muted mb-0">Recent tasks assigned to you</p>
+                    </div>
+                </div>
+
+                @{
+                    int page = ViewBag.CurrentPage ?? 1;
+                    int pageSize = 3;
+                    var tasks = Model.AssignedTasks
+                        .OrderByDescending(t => t.AssignTaskId)
+                        .Skip((page - 1) * pageSize)
+                        .Take(pageSize)
+                        .ToList();
+                }
+
+                <div class="table-responsive">
+                    <table class="table premium-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="bi bi-card-text me-1"></i> Title</th>
+                                <th><i class="bi bi-flag me-1"></i> Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var task in tasks)
+                            {
+                                var statusClass = task.Status.ToLower() == "completed" ? "status-completed"
+                                                : task.Status.ToLower() == "in progress" ? "status-in-progress"
+                                                : "status-pending";
+                                <tr>
+                                    <td><span class="fw-semibold">@task.Title</span></td>
+                                    <td>
+                                        <span class="status-badge @statusClass">@task.Status</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-controller="Employee" asp-action="EditTask" asp-route-id="@task.AssignTaskId" asp-route-returnUrl="@currentUrl"
+                                           class="btn-edit-task">
+                                            <i class="bi bi-pencil-fill"></i> Update Status
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (!tasks.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox display-4 d-block mb-2 text-secondary"></i>
+                        <p>No tasks assigned yet.</p>
+                    </div>
+                }
+
+                <!-- Pagination -->
+                <div class="d-flex justify-content-center p-3">
+                    <nav>
+                        <ul class="pagination mb-0 gap-1">
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                var startIndex = (i - 1) * 3;
+                                if (startIndex >= Model.AssignedTasks.Count) break;
+
+                                <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                                    <a class="page-link" href="/Employee/MyProfile?page=@i">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
