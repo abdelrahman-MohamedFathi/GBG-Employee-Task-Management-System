@@ -1,5 +1,9 @@
 ﻿# GBG Employee Task Management System
 
+<p align="center">
+  <img src="assets/GBG-Employee-Task-Management-System.png" alt="GBG Employee Task Management System" width="100%">
+</p>
+
 A role-based ASP.NET Core MVC web application for managing employees, departments, and task assignments within an organization. Built with .NET 8, Entity Framework Core, SQL Server, and ASP.NET Core Identity.
 
 ## Table of Contents
