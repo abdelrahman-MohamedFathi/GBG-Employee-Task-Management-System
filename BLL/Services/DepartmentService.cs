@@ -10,6 +10,7 @@ using DAL.Repositories;
 using DAL.Repositories.Interfaces;
 using DAL.Repositories.UnitOfWork;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BLL.Services
@@ -207,6 +208,21 @@ namespace BLL.Services
             }
         }
 
+        public bool HasEmployees(int departmentId)
+        {
+            try
+            {
+                return _unitOfWork.Departments.HasEmployees(departmentId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error checking employees for department {DepartmentId}", departmentId);
+                _logHelper.Log("Department", departmentId.ToString(), "Read", false, ex.Message);
+                // Fail safe: prevent deletion if employee existence cannot be verified
+                return true;
+            }
+        }
+
         // Delete
         public bool DeleteDepartment(int departmentId)
         {
@@ -216,6 +232,13 @@ namespace BLL.Services
             {
                 _logHelper.Log("Department", "Unknown", "Delete", false, $"Department with ID {departmentId} not found");
                 _logger.LogWarning("Attempted to delete non-existent department with ID {DepartmentId}", departmentId);
+                return false;
+            }
+
+            if (_unitOfWork.Departments.HasEmployees(departmentId))
+            {
+                _logHelper.Log("Department", department.DepartmentName, "Delete", false, "Cannot delete department with assigned employees");
+                _logger.LogWarning("Blocked deletion of department {DepartmentId} ({DepartmentName}) because it has assigned employees", departmentId, department.DepartmentName);
                 return false;
             }
 
@@ -231,6 +254,12 @@ namespace BLL.Services
                 }
 
                 _logHelper.Log("Department", department.DepartmentName, "Delete", false, "No database changes were detected while deleting The Department");
+                return false;
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogWarning(ex, "Database constraint prevented deleting department {DepartmentId} ({DepartmentName})", departmentId, department.DepartmentName);
+                _logHelper.Log("Department", department.DepartmentName, "Delete", false, "Deletion blocked by database referential integrity constraint");
                 return false;
             }
             catch (Exception ex)

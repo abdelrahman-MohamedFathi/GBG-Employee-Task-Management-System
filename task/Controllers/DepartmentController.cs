@@ -110,14 +110,22 @@ namespace task.Controllers
                 User, returnUrl, Request.Path, Url.Action("Index", "Department"));
 
             var dept = _departmentService.GetDepartmentById(id);
+            if (dept == null)
+                return NotFound();
 
-            if (dept == null || (dept.Employees?.Any() ?? false))
+            if (_departmentService.HasEmployees(id))
             {
                 TempData["ErrorMessage"] = "You can't delete a department that has employees.";
                 return LocalRedirect(resolvedReturn);
             }
 
-            _departmentService.DeleteDepartment(dept.DepartmentId);
+            var deleted = _departmentService.DeleteDepartment(dept.DepartmentId);
+            if (!deleted)
+            {
+                TempData["ErrorMessage"] = "You can't delete a department that has employees.";
+                return LocalRedirect(resolvedReturn);
+            }
+
             TempData["SuccessMessage"] = "Department deleted successfully!";
             return LocalRedirect(resolvedReturn);
         }

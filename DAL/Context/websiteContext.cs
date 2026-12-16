@@ -22,6 +22,17 @@ namespace DAL.Context
         public virtual DbSet<AssignTask> AssignTasks { get; set; }
         public DbSet<ActivityLog> ActivityLogs { get; set; }
 
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<Employee>()
+                .HasOne(e => e.Department)
+                .WithMany(d => d.Employees)
+                .HasForeignKey(e => e.DepartmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
+
 
         // public virtual DbSet<User> Users { get; set; }
 

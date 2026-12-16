@@ -1,8 +1,8 @@
-@model AssignTask
+@model task.ViewModels.EditTaskViewModel
 
 @{
-    var EmployeeTasksId = Model.AssignTaskId;
-    var fallbackUrl = User.IsInRole("Employee")
+    ViewData["Title"] = Model.CanEditDetails ? "Edit Task" : "Update Task Status";
+    var fallbackUrl = !Model.CanEditDetails
         ? Url.Action("MyProfile", "Employee")
         : Url.Action("Tasks", "Employee", new { id = Model.EmployeeId });
     var backUrl = NavContext.ResolveReturnUrl(
@@ -168,10 +168,12 @@
             <div class="edittask-header">
                 <div class="d-flex align-items-center gap-3">
                     <div class="gbg-banner-icon">
-                        <i class="bi bi-pencil-square"></i>
+                        <i class="bi @(Model.CanEditDetails ? "bi-pencil-square" : "bi-flag-fill")"></i>
                     </div>
                     <div>
-                        <p class="text-white-50 small mb-0 text-uppercase fw-semibold">Updating Task</p>
+                        <p class="text-white-50 small mb-0 text-uppercase fw-semibold">
+                            @(Model.CanEditDetails ? "Updating Task" : "Updating Task Status")
+                        </p>
                         <h4 class="fw-bold mb-1">@Model.Title</h4>
                         <span class="gbg-banner-chip">
                             <i class="bi bi-hash"></i>
@@ -183,23 +185,50 @@
 
             <!-- Form Card -->
             <div class="form-card">
-                <form asp-action="EditTask">
+                <form asp-action="EditTask" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                    <div class="mb-4">
-                        <label asp-for="Title" class="premium-label">
-                            <i class="bi bi-card-text"></i> Task Title
-                        </label>
-                        <input asp-for="Title" class="premium-input form-control" placeholder="Enter task title" />
-                        <span asp-validation-for="Title" class="text-danger"></span>
-                    </div>
+                    @if (Model.CanEditDetails)
+                    {
+                        <div class="mb-4">
+                            <label asp-for="Title" class="premium-label">
+                                <i class="bi bi-card-text"></i> Task Title
+                            </label>
+                            <input asp-for="Title" class="premium-input form-control" placeholder="Enter task title" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
 
-                    <div class="mb-4">
-                        <label asp-for="Description" class="premium-label">
-                            <i class="bi bi-text-paragraph"></i> Description
-                        </label>
-                        <input asp-for="Description" class="premium-input form-control" placeholder="Enter description" />
-                        <span asp-validation-for="Description" class="text-danger"></span>
-                    </div>
+                        <div class="mb-4">
+                            <label asp-for="Description" class="premium-label">
+                                <i class="bi bi-text-paragraph"></i> Description
+                            </label>
+                            <input asp-for="Description" class="premium-input form-control" placeholder="Enter description" />
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info d-flex align-items-center gap-2 py-2 px-3 mb-4 small" role="note">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <span>You can update the status of this task. Title and description are read-only.</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="premium-label">
+                                <i class="bi bi-card-text"></i> Task Title
+                                <span class="badge bg-secondary-subtle text-secondary ms-1 fw-normal">Read-only</span>
+                            </label>
+                            <div class="premium-input" aria-readonly="true">@Model.Title</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="premium-label">
+                                <i class="bi bi-text-paragraph"></i> Description
+                                <span class="badge bg-secondary-subtle text-secondary ms-1 fw-normal">Read-only</span>
+                            </label>
+                            <div class="premium-input" aria-readonly="true" style="min-height: 72px; white-space: pre-wrap;">@Model.Description</div>
+                        </div>
+                    }
 
                     <div class="mb-5">
                         <label asp-for="Status" class="premium-label">
@@ -214,13 +243,12 @@
                         <span asp-validation-for="Status" class="text-danger"></span>
                     </div>
 
-                    <input type="hidden" asp-for="EmployeeId" />
                     <input type="hidden" asp-for="AssignTaskId" />
                     <input type="hidden" name="returnUrl" value="@backUrl" />
 
                     <div class="d-flex justify-content-center gap-3">
                         <button type="submit" class="btn-update">
-                            <i class="bi bi-check-circle-fill"></i> Update Task
+                            <i class="bi bi-check-circle-fill"></i> @(Model.CanEditDetails ? "Update Task" : "Update Status")
                         </button>
                         <a href="@backUrl" class="btn-back">
                             <i class="bi bi-arrow-left-circle-fill"></i> Back

@@ -41,6 +41,11 @@ namespace DAL.Repositories
             return employee?.Department;
         }
 
+        public bool HasEmployees(int departmentId)
+        {
+            return _context.Employees.Any(e => e.DepartmentId == departmentId);
+        }
+
 
 
         public void AddDepartment(Department department)

@@ -15,6 +15,8 @@ namespace BLL.Services.Interfaces
 
         Department GetDepartmentByEmployeeId(int id);
 
+        bool HasEmployees(int departmentId);
+
         bool CreateDepartment(Department department);
 
         bool UpdateDepartment(Department department);

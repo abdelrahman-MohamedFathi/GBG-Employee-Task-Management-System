@@ -17,6 +17,8 @@ namespace DAL.Repositories.Interfaces
 
         Department GetDepartmentByEmployeeId(int id);
 
+        bool HasEmployees(int departmentId);
+
         void AddDepartment(Department department);
 
         void UpdateDepartment(Department department);

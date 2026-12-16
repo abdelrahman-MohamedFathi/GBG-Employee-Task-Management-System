@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using task.Services;
+using task.ViewModels;
 
 namespace task.Controllers
 {
@@ -200,7 +201,8 @@ namespace task.Controllers
             if (!CanAccessEmployeeTasks(task.EmployeeId))
                 return Forbid();
 
-            var fallback = User.IsInRole("Employee")
+            var canEditDetails = User.IsInRole("Admin") || User.IsInRole("Manager");
+            var fallback = !canEditDetails
                 ? Url.Action("MyProfile", "Employee")
                 : Url.Action("Tasks", "Employee", new { id = task.EmployeeId });
 
@@ -208,16 +210,28 @@ namespace task.Controllers
                 User, returnUrl, Request.Path, fallback);
             ViewBag.StatusList = GetTaskStatusList();
 
-            return View(task);
+            var viewModel = new EditTaskViewModel
+            {
+                AssignTaskId = task.AssignTaskId,
+                EmployeeId = task.EmployeeId,
+                Title = task.Title,
+                Description = task.Description,
+                Status = task.Status,
+                CanEditDetails = canEditDetails
+            };
+
+            return View(viewModel);
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Manager,Employee")]
-        public IActionResult EditTask(AssignTask task, string? returnUrl = null)
+        public IActionResult EditTask(EditTaskViewModel model, string? returnUrl = null)
         {
-            ModelState.Remove("Employee");
+            if (model == null)
+                return BadRequest();
 
-            var existingTask = _assignTaskService.GetTaskById(task.AssignTaskId);
+            var existingTask = _assignTaskService.GetTaskById(model.AssignTaskId);
             if (existingTask == null)
                 return LocalRedirect(_navigationContext.ResolveReturnUrl(
                     User, returnUrl, Request.Path, Url.Action("Index", "Employee")));
@@ -225,28 +239,66 @@ namespace task.Controllers
             if (!CanAccessEmployeeTasks(existingTask.EmployeeId))
                 return Forbid();
 
-            // Prevent tampering with EmployeeId via POST body
-            task.EmployeeId = existingTask.EmployeeId;
+            var canEditDetails = User.IsInRole("Admin") || User.IsInRole("Manager");
 
-            var fallback = User.IsInRole("Employee")
+            var fallback = !canEditDetails
                 ? Url.Action("MyProfile", "Employee")
                 : Url.Action("Tasks", "Employee", new { id = existingTask.EmployeeId });
 
             var resolvedReturn = _navigationContext.ResolveReturnUrl(
                 User, returnUrl, Request.Path, fallback);
 
-            if (ModelState.IsValid)
+            if (!canEditDetails)
             {
-                var result = _assignTaskService.UpdateTask(task);
-                if (result)
-                    return LocalRedirect(resolvedReturn);
+                // Employees can update Status only; ignore any client-submitted Title/Description
+                ModelState.Remove(nameof(EditTaskViewModel.Title));
+                ModelState.Remove(nameof(EditTaskViewModel.Description));
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(model.Title))
+                    ModelState.AddModelError(nameof(EditTaskViewModel.Title), "Title is required.");
+
+                if (string.IsNullOrWhiteSpace(model.Description))
+                    ModelState.AddModelError(nameof(EditTaskViewModel.Description), "Description is required.");
             }
 
-            ModelState.AddModelError("", "All Fields Required");
+            if (string.IsNullOrWhiteSpace(model.Status) || !AllowedTaskStatuses.Contains(model.Status))
+            {
+                ModelState.AddModelError(nameof(EditTaskViewModel.Status), "Please select a valid task status.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                // Build update payload from authoritative existing record to prevent over-posting
+                var taskToUpdate = new AssignTask
+                {
+                    AssignTaskId = existingTask.AssignTaskId,
+                    EmployeeId = existingTask.EmployeeId,
+                    Title = canEditDetails ? model.Title!.Trim() : existingTask.Title,
+                    Description = canEditDetails ? model.Description!.Trim() : existingTask.Description,
+                    Status = model.Status
+                };
+
+                var result = _assignTaskService.UpdateTask(taskToUpdate);
+                if (result)
+                    return LocalRedirect(resolvedReturn);
+
+                ModelState.AddModelError("", "Unable to update task. Please try again.");
+            }
+
+            model.EmployeeId = existingTask.EmployeeId;
+            model.CanEditDetails = canEditDetails;
+            if (!canEditDetails)
+            {
+                model.Title = existingTask.Title;
+                model.Description = existingTask.Description;
+            }
+
             ViewBag.ReturnUrl = resolvedReturn;
             ViewBag.StatusList = GetTaskStatusList();
 
-            return View(task);
+            return View(model);
         }
         #endregion
 
@@ -294,6 +346,13 @@ namespace task.Controllers
 
             return false;
         }
+
+        private static readonly HashSet<string> AllowedTaskStatuses = new(StringComparer.Ordinal)
+        {
+            "Pending",
+            "In Progress",
+            "Completed"
+        };
 
         private static List<SelectListItem> GetTaskStatusList() => new()
         {
