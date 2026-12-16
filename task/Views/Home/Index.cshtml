@@ -9,7 +9,7 @@
 <style>
     .gbg-hero {
         position: relative;
-        min-height: calc(100vh - var(--topbar-height) - 52px);
+        min-height: 100vh;
         width: 100%;
         background-image: url('@Url.Content("~/Files/Images/GbgHOME.png")');
         background-size: cover;
@@ -26,8 +26,13 @@
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(135deg, rgba(13, 13, 15, 0.88) 0%, rgba(24, 24, 27, 0.78) 58%, rgba(212, 33, 47, 0.30) 100%);
+        background: linear-gradient(135deg, rgba(110, 10, 18, 0.42) 0%, rgba(160, 18, 28, 0.18) 55%, rgba(20, 10, 12, 0.30) 100%);
         pointer-events: none;
+        transition: background var(--transition-fast);
+    }
+
+    body.dark-mode .gbg-hero::before {
+        background: linear-gradient(135deg, rgba(17, 18, 22, 0.84) 0%, rgba(24, 26, 32, 0.74) 58%, rgba(212, 33, 47, 0.24) 100%);
     }
 
     .gbg-hero-inner {
@@ -44,13 +49,21 @@
         gap: 8px;
         padding: 6px 14px;
         border-radius: 999px;
-        background: rgba(212, 33, 47, 0.20);
-        border: 1px solid rgba(252, 165, 165, 0.35);
-        color: #fecaca;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        color: var(--gbg-red-text);
         font-size: 0.8rem;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: 0.03em;
         margin-bottom: 18px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    body.dark-mode .gbg-hero-badge {
+        background: var(--gbg-red-soft);
+        border: 1px solid var(--gbg-red-border);
+        color: var(--gbg-red-text);
+        box-shadow: none;
     }
 
     .gbg-hero-title {
@@ -58,12 +71,14 @@
         font-weight: 800;
         letter-spacing: -0.025em;
         color: #ffffff;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.28);
         margin-bottom: 14px;
     }
 
     .gbg-hero-subtitle {
         font-size: clamp(0.95rem, 1.5vw, 1.1rem);
-        color: rgba(255, 255, 255, 0.80);
+        color: rgba(255, 255, 255, 0.92);
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.24);
         max-width: 640px;
         margin: 0 auto 28px auto;
         line-height: 1.6;
@@ -79,13 +94,27 @@
     }
 
     .gbg-hero-btn-glass {
-        background: rgba(255, 255, 255, 0.10);
-        color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.90);
+        color: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.70);
         backdrop-filter: blur(8px);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
     }
 
     .gbg-hero-btn-glass:hover {
+        background: #ffffff;
+        color: var(--gbg-red);
+        border-color: #ffffff;
+    }
+
+    body.dark-mode .gbg-hero-btn-glass {
+        background: rgba(255, 255, 255, 0.10);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        box-shadow: none;
+    }
+
+    body.dark-mode .gbg-hero-btn-glass:hover {
         background: rgba(255, 255, 255, 0.18);
         color: #ffffff;
         border-color: rgba(255, 255, 255, 0.40);
@@ -99,20 +128,28 @@
     }
 
     .gbg-hero-card {
-        background: rgba(22, 22, 25, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.65);
         border-top: 3px solid var(--gbg-red);
         border-radius: var(--radius-lg);
         padding: 18px;
-        backdrop-filter: blur(8px);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    body.dark-mode .gbg-hero-card {
+        background: rgba(24, 26, 32, 0.82);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: var(--shadow-sm);
     }
 
     .gbg-hero-card-icon {
         width: 36px;
         height: 36px;
         border-radius: var(--radius-md);
-        background: rgba(212, 33, 47, 0.20);
-        color: #fca5a5;
+        background: var(--gbg-red-soft);
+        color: var(--gbg-red-text);
+        border: 1px solid var(--gbg-red-border);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -123,13 +160,13 @@
     .gbg-hero-card h2 {
         font-size: 0.95rem;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--text-primary);
         margin: 0 0 6px 0;
     }
 
     .gbg-hero-card p {
         font-size: 0.82rem;
-        color: rgba(255, 255, 255, 0.72);
+        color: var(--text-secondary);
         margin: 0;
         line-height: 1.5;
     }

@@ -1,56 +1,132 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy & Security";
 }
 
-<div class="container-fluid px-2 px-md-3">
+<style>
+    .privacy-wrap {
+        max-width: 920px;
+        margin: 0 auto;
+    }
+
+    .privacy-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .privacy-item-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        box-shadow: var(--shadow-xs);
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .privacy-item-card:hover {
+        border-color: var(--gbg-red-border);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .privacy-item-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+    }
+
+    .privacy-item-desc {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        margin: 0;
+    }
+
+    .privacy-footer-bar {
+        margin-top: 20px;
+        padding: 14px 20px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    @@media (max-width: 767.98px) {
+        .privacy-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="privacy-wrap">
     <div class="admin-banner">
         <div class="d-flex align-items-center gap-3">
             <div class="gbg-banner-icon">
                 <i class="bi bi-shield-check"></i>
             </div>
             <div>
-                <h1 class="admin-banner-title mb-1">Privacy Policy</h1>
-                <p class="admin-banner-sub">How Global Brands Group (GBG) protects account data, employee profiles, and audit logs.</p>
+                <h1 class="admin-banner-title mb-1">Privacy &amp; Security</h1>
+                <p class="admin-banner-sub">Core data protection practices for the Global Brands Group internal portal.</p>
             </div>
         </div>
     </div>
 
-    <div class="gbg-card p-4">
-        <div class="gbg-info-row">
+    <div class="privacy-grid">
+        <div class="privacy-item-card">
             <div class="gbg-info-icon"><i class="bi bi-person-lock"></i></div>
             <div>
-                <div class="gbg-info-value mb-1">Role-Based Data Access</div>
-                <p class="mb-0 small" style="color: var(--text-secondary);">
-                    Employee records, salary details, and task assignments are accessible only to authorized Administrators, assigned Managers, and the account owner.
+                <div class="privacy-item-title">Role-Based Access</div>
+                <p class="privacy-item-desc">
+                    Access is strictly scoped by role: Admins oversee organization data, Managers access direct reports only, and Employees access only their own profile and task status.
                 </p>
             </div>
         </div>
 
-        <div class="gbg-info-row">
+        <div class="privacy-item-card">
             <div class="gbg-info-icon"><i class="bi bi-clock-history"></i></div>
             <div>
-                <div class="gbg-info-value mb-1">Operational Activity Auditing</div>
-                <p class="mb-0 small" style="color: var(--text-secondary);">
-                    Administrative operations (create, update, delete) are logged with timestamps and actor identifiers to preserve system integrity and accountability.
+                <div class="privacy-item-title">Activity Auditing</div>
+                <p class="privacy-item-desc">
+                    Create, update, and delete operations are logged with user identity, entity details, and timestamps for accountability.
                 </p>
             </div>
         </div>
 
-        <div class="gbg-info-row">
+        <div class="privacy-item-card">
+            <div class="gbg-info-icon"><i class="bi bi-shield-lock"></i></div>
+            <div>
+                <div class="privacy-item-title">Account Security</div>
+                <p class="privacy-item-desc">
+                    Credentials are protected with ASP.NET Core Identity password hashing and authenticated HTTP-only session cookies.
+                </p>
+            </div>
+        </div>
+
+        <div class="privacy-item-card">
             <div class="gbg-info-icon"><i class="bi bi-palette2"></i></div>
             <div>
-                <div class="gbg-info-value mb-1">Browser Preferences</div>
-                <p class="mb-0 small" style="color: var(--text-secondary);">
-                    Only your selected color theme (Light or Dark Mode) is stored locally in your browser via <code>localStorage</code>.
+                <div class="privacy-item-title">Local Preferences</div>
+                <p class="privacy-item-desc">
+                    Only your Light/Dark theme selection is stored in browser <code>localStorage</code>. No third-party tracking cookies are used.
                 </p>
             </div>
         </div>
+    </div>
 
-        <div class="mt-4 pt-3 border-top d-flex justify-content-end" style="border-color: var(--border-color) !important;">
-            <a asp-controller="Home" asp-action="Index" class="gbg-btn gbg-btn-secondary gbg-btn-sm">
-                <i class="bi bi-arrow-left"></i>
-                <span>Back to Home</span>
-            </a>
-        </div>
+    <div class="privacy-footer-bar">
+        <span class="small text-muted">
+            <i class="bi bi-building-lock me-1"></i>Internal Use Only &middot; Global Brands Group (GBG)
+        </span>
+        <a asp-controller="Home" asp-action="Index" class="gbg-btn gbg-btn-secondary gbg-btn-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back to Home</span>
+        </a>
     </div>
 </div>

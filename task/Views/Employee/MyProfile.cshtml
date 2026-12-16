@@ -7,14 +7,14 @@
 
 <style>
     .emp-profile-header {
-        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        background: var(--banner-bg);
         border-radius: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--banner-border);
         border-left: 6px solid var(--gbg-red);
-        color: #fff;
+        color: var(--banner-text);
         position: relative;
         overflow: hidden;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-sm);
         padding: 28px 32px;
         margin-bottom: 24px;
     }
@@ -26,7 +26,7 @@
         right: -10%;
         width: 300px;
         height: 300px;
-        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
@@ -35,14 +35,14 @@
         height: 110px;
         border-radius: 50%;
         object-fit: cover;
-        border: 4px solid rgba(255, 255, 255, 0.22);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        border: 4px solid var(--border-strong);
+        box-shadow: var(--shadow-sm);
     }
 
     .badge-emp {
-        background: rgba(212, 33, 47, 0.16);
-        color: #fca5a5;
-        border: 1px solid rgba(212, 33, 47, 0.35);
+        background: var(--banner-icon-bg);
+        color: var(--banner-icon-color);
+        border: 1px solid var(--banner-icon-border);
         padding: 5px 14px;
         border-radius: 20px;
         font-size: 0.82rem;
@@ -98,10 +98,10 @@
     }
 
     .custom-progress-bar {
-        background: linear-gradient(90deg, var(--gbg-red) 0%, #ff4d5a 100%);
+        height: 100%;
+        background: linear-gradient(90deg, var(--gbg-red) 0%, #ef4444 100%);
         border-radius: 6px;
-        transition: width 1.2s ease-in-out;
-        box-shadow: 0 2px 6px rgba(212, 33, 47, 0.3);
+        transition: width 0.8s ease-in-out;
     }
 
     /* Tasks Table */
@@ -122,12 +122,9 @@
     }
 
     .premium-table thead {
-        background: #18181b;
-        color: #fff;
-    }
-
-    body.dark-mode .premium-table thead {
-        background: #111114;
+        background-color: var(--table-head-bg);
+        color: var(--table-head-text);
+        border-bottom: 1px solid var(--table-head-border);
     }
 
     .premium-table th {
@@ -230,10 +227,10 @@
                             <h2 class="fw-bold mb-0">@Model.FullName</h2>
                             <span class="badge-emp"><i class="bi bi-person-badge-fill me-1"></i>Employee</span>
                         </div>
-                        <p class="mb-0 text-white-50 small">
+                        <p class="mb-0 small" style="color: var(--banner-subtext);">
                             <i class="bi bi-hash me-1"></i> ID: <strong>@Model.EmployeeId</strong>
                         </p>
-                        <p class="mb-0 text-white-50 small mt-1">
+                        <p class="mb-0 small mt-1" style="color: var(--banner-subtext);">
                             <i class="bi bi-envelope-fill me-1"></i> @(Model.User?.Email ?? "No Email")
                         </p>
                     </div>

@@ -24,9 +24,14 @@
 
     function applyTheme(theme) {
         const isDark = theme === 'dark';
+        document.documentElement.classList.add('theme-switching');
         document.documentElement.classList.toggle('dark-mode', isDark);
+        document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
         document.body.classList.toggle('dark-mode', isDark);
         updateThemeToggleUI(isDark);
+        // Force synchronous reflow so all elements paint the new theme atomically without transition desync
+        void document.documentElement.offsetHeight;
+        document.documentElement.classList.remove('theme-switching');
     }
 
     function initThemeToggle() {
@@ -216,6 +221,35 @@
         toast.show();
     }
 
+    function initSidebarCollapse() {
+        const SIDEBAR_KEY = 'sidebarCollapsed';
+        const btn = document.getElementById('sidebarCollapseBtn');
+
+        function applyCollapse(collapsed) {
+            document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
+            if (btn) {
+                btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                btn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+            }
+        }
+
+        let initial = false;
+        try {
+            initial = localStorage.getItem(SIDEBAR_KEY) === 'true';
+        } catch (e) { }
+        applyCollapse(initial);
+
+        if (btn) {
+            btn.addEventListener('click', function () {
+                const next = !document.documentElement.classList.contains('sidebar-collapsed');
+                applyCollapse(next);
+                try {
+                    localStorage.setItem(SIDEBAR_KEY, next ? 'true' : 'false');
+                } catch (e) { }
+            });
+        }
+    }
+
     window.GBG = {
         confirm: showConfirm,
         notify: notify,
@@ -225,6 +259,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         initThemeToggle();
         initSidebarDrawer();
+        initSidebarCollapse();
         initDeclarativeConfirm();
     });
 })(window, document);

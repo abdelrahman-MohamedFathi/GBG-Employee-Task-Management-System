@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - GBG</title>
+    <script>
+        (function () {
+            try {
+                var isDark = localStorage.getItem("theme") === "dark";
+                document.documentElement.classList.toggle("dark-mode", isDark);
+                document.documentElement.setAttribute("data-bs-theme", isDark ? "dark" : "light");
+            } catch (e) { }
+        })();
+    </script>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <!-- Bootstrap Icons -->
@@ -12,7 +21,24 @@
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 </head>
 <body class="auth-body">
-    <!-- Beautiful Ambient Background Shapes -->
+    <script>
+        (function () {
+            try {
+                var isDark = localStorage.getItem("theme") === "dark";
+                document.documentElement.classList.toggle("dark-mode", isDark);
+                document.documentElement.setAttribute("data-bs-theme", isDark ? "dark" : "light");
+                document.body.classList.toggle("dark-mode", isDark);
+            } catch (e) { }
+        })();
+    </script>
+
+    <!-- Accessible Theme Switcher -->
+    <button type="button" id="authThemeToggle" class="auth-theme-toggle" title="Toggle color theme" aria-label="Toggle color theme" aria-pressed="false">
+        <i class="bi bi-moon" id="authThemeIcon"></i>
+        <span id="authThemeLabel">Dark Mode</span>
+    </button>
+
+    <!-- Ambient Background Shapes -->
     <div class="auth-bg-shapes">
         <div class="shape shape-1"></div>
         <div class="shape shape-2"></div>
@@ -20,6 +46,41 @@
     </div>
 
     @RenderBody()
+
+    <script>
+        (function () {
+            var THEME_KEY = "theme";
+            var toggleBtn = document.getElementById("authThemeToggle");
+            var iconEl = document.getElementById("authThemeIcon");
+            var labelEl = document.getElementById("authThemeLabel");
+
+            function applyAuthTheme(theme) {
+                var isDark = theme === "dark";
+                document.documentElement.classList.toggle("dark-mode", isDark);
+                document.documentElement.setAttribute("data-bs-theme", isDark ? "dark" : "light");
+                document.body.classList.toggle("dark-mode", isDark);
+                if (iconEl) iconEl.className = isDark ? "bi bi-sun" : "bi bi-moon";
+                if (labelEl) labelEl.textContent = isDark ? "Light Mode" : "Dark Mode";
+                if (toggleBtn) toggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+            }
+
+            var initial = "light";
+            try {
+                initial = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+            } catch (e) { }
+            applyAuthTheme(initial);
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener("click", function () {
+                    var next = document.body.classList.contains("dark-mode") ? "light" : "dark";
+                    applyAuthTheme(next);
+                    try {
+                        localStorage.setItem(THEME_KEY, next);
+                    } catch (e) { }
+                });
+            }
+        })();
+    </script>
 
     <!-- Optional JS Libraries if needed in child views -->
     @await RenderSectionAsync("Scripts", required: false)

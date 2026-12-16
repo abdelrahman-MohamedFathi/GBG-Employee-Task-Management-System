@@ -14,14 +14,14 @@
 
 <style>
     .edittask-header {
-        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        background: var(--banner-bg);
         border-radius: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--banner-border);
         border-left: 6px solid var(--gbg-red);
-        color: #fff;
+        color: var(--banner-text);
         padding: 22px 28px;
         margin-bottom: 24px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+        box-shadow: var(--shadow-sm);
         position: relative;
         overflow: hidden;
     }
@@ -33,7 +33,7 @@
         right: -10%;
         width: 240px;
         height: 240px;
-        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
@@ -79,11 +79,11 @@
     .premium-select {
         border: 1.5px solid var(--border-strong);
         border-radius: 10px;
-        padding: 10px 14px;
+        padding: 10px 36px 10px 14px;
         font-size: 0.9rem;
         color: var(--text-primary);
         width: 100%;
-        background: var(--bg-subtle);
+        background-color: var(--bg-subtle);
         transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
     }
 
@@ -91,7 +91,7 @@
         border-color: var(--gbg-red);
         box-shadow: 0 0 0 3px var(--gbg-red-ring);
         outline: none;
-        background: var(--bg-surface);
+        background-color: var(--bg-surface);
         color: var(--text-primary);
     }
 
@@ -171,7 +171,7 @@
                         <i class="bi @(Model.CanEditDetails ? "bi-pencil-square" : "bi-flag-fill")"></i>
                     </div>
                     <div>
-                        <p class="text-white-50 small mb-0 text-uppercase fw-semibold">
+                        <p class="small mb-0 text-uppercase fw-semibold" style="color: var(--banner-subtext);">
                             @(Model.CanEditDetails ? "Updating Task" : "Updating Task Status")
                         </p>
                         <h4 class="fw-bold mb-1">@Model.Title</h4>
@@ -208,7 +208,7 @@
                     }
                     else
                     {
-                        <div class="alert alert-info d-flex align-items-center gap-2 py-2 px-3 mb-4 small" role="note">
+                        <div class="gbg-alert gbg-alert-info mb-4" role="note">
                             <i class="bi bi-info-circle-fill"></i>
                             <span>You can update the status of this task. Title and description are read-only.</span>
                         </div>
@@ -216,7 +216,7 @@
                         <div class="mb-4">
                             <label class="premium-label">
                                 <i class="bi bi-card-text"></i> Task Title
-                                <span class="badge bg-secondary-subtle text-secondary ms-1 fw-normal">Read-only</span>
+                                <span class="admin-chip admin-chip-neutral ms-1" style="font-size: 0.72rem; padding: 1px 8px;">Read-only</span>
                             </label>
                             <div class="premium-input" aria-readonly="true">@Model.Title</div>
                         </div>
@@ -224,7 +224,7 @@
                         <div class="mb-4">
                             <label class="premium-label">
                                 <i class="bi bi-text-paragraph"></i> Description
-                                <span class="badge bg-secondary-subtle text-secondary ms-1 fw-normal">Read-only</span>
+                                <span class="admin-chip admin-chip-neutral ms-1" style="font-size: 0.72rem; padding: 1px 8px;">Read-only</span>
                             </label>
                             <div class="premium-input" aria-readonly="true" style="min-height: 72px; white-space: pre-wrap;">@Model.Description</div>
                         </div>

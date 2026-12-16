@@ -11,14 +11,14 @@
 
 <style>
     .create-header {
-        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        background: var(--banner-bg);
         border-radius: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--banner-border);
         border-left: 6px solid var(--gbg-red);
-        color: #fff;
+        color: var(--banner-text);
         padding: 24px 28px;
         margin-bottom: 24px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+        box-shadow: var(--shadow-sm);
         position: relative;
         overflow: hidden;
     }
@@ -30,7 +30,7 @@
         right: -10%;
         width: 260px;
         height: 260px;
-        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
@@ -206,7 +206,7 @@
                     </div>
                     <div>
                         <h3 class="fw-bold mb-0">Create Employee</h3>
-                        <p class="text-white-50 mb-0 small">Fill in the details to add a new employee</p>
+                        <p class="mb-0 small" style="color: var(--banner-subtext);">Fill in the details to add a new employee</p>
                     </div>
                 </div>
             </div>

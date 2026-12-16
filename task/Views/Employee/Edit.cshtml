@@ -11,14 +11,14 @@
 
 <style>
     .edit-header {
-        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        background: var(--banner-bg);
         border-radius: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--banner-border);
         border-left: 6px solid var(--gbg-red);
-        color: #fff;
+        color: var(--banner-text);
         padding: 24px 28px;
         margin-bottom: 24px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+        box-shadow: var(--shadow-sm);
         position: relative;
         overflow: hidden;
     }
@@ -28,7 +28,7 @@
         position: absolute;
         top: -40%; right: -10%;
         width: 260px; height: 260px;
-        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
@@ -36,8 +36,8 @@
         width: 90px; height: 90px;
         border-radius: 50%;
         object-fit: cover;
-        border: 3px solid rgba(255, 255, 255, 0.22);
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        border: 3px solid var(--border-strong);
+        box-shadow: var(--shadow-sm);
     }
 
     .form-card {
@@ -93,12 +93,12 @@
     .premium-select {
         border: 1.5px solid var(--border-strong);
         border-radius: 10px;
-        padding: 10px 14px;
+        padding: 10px 36px 10px 14px;
         font-size: 0.9rem;
         color: var(--text-primary);
         transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
         width: 100%;
-        background: var(--bg-subtle);
+        background-color: var(--bg-subtle);
     }
 
     .premium-select:focus {
@@ -212,7 +212,7 @@
                              onerror="this.src='/Files/Images/DefaultEmployee.jpg'" />
                     }
                     <div>
-                        <p class="text-white-50 small mb-0 text-uppercase fw-semibold">Editing Employee</p>
+                        <p class="small mb-0 text-uppercase fw-semibold" style="color: var(--banner-subtext);">Editing Employee</p>
                         <h3 class="fw-bold mb-1">@Model.FullName</h3>
                         <span class="gbg-banner-chip">
                             <i class="bi bi-hash"></i>

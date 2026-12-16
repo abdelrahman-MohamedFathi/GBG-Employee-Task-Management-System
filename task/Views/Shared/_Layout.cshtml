@@ -17,8 +17,11 @@
     <script>
         (function () {
             try {
-                if (localStorage.getItem("theme") === "dark") {
-                    document.documentElement.classList.add("dark-mode");
+                var isDark = localStorage.getItem("theme") === "dark";
+                document.documentElement.classList.toggle("dark-mode", isDark);
+                document.documentElement.setAttribute("data-bs-theme", isDark ? "dark" : "light");
+                if (localStorage.getItem("sidebarCollapsed") === "true") {
+                    document.documentElement.classList.add("sidebar-collapsed");
                 }
             } catch (e) { }
         })();
@@ -41,10 +44,10 @@
     <script>
         (function () {
             try {
-                if (localStorage.getItem("theme") === "dark") {
-                    document.documentElement.classList.add("dark-mode");
-                    document.body.classList.add("dark-mode");
-                }
+                var isDark = localStorage.getItem("theme") === "dark";
+                document.documentElement.classList.toggle("dark-mode", isDark);
+                document.documentElement.setAttribute("data-bs-theme", isDark ? "dark" : "light");
+                document.body.classList.toggle("dark-mode", isDark);
             } catch (e) { }
         })();
     </script>
@@ -58,21 +61,13 @@
 
         <!-- Main Workspace Column -->
         <div class="app-main">
-            <!-- Sticky Enterprise Topbar -->
+            <!-- Minimal Floating Top Controls -->
             <header class="app-topbar">
                 <div class="topbar-left">
                     <button type="button" class="topbar-icon-btn d-lg-none" id="sidebarToggleBtn"
                             aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false">
                         <i class="bi bi-list"></i>
                     </button>
-
-                    <div class="topbar-context">
-                        <span class="topbar-page-title">@pageTitle</span>
-                        @if (isAuthenticated)
-                        {
-                            <span class="topbar-role-chip">@roleBadge</span>
-                        }
-                    </div>
                 </div>
 
                 <div class="topbar-right">
@@ -187,14 +182,6 @@
                     </div>
                 }
             </main>
-
-            <!-- Enterprise Footer -->
-            <footer class="app-footer">
-                <div class="app-footer-inner">
-                    <span>&copy; @DateTime.Now.Year Global Brands Group (GBG) &mdash; Employee Task Management System</span>
-                    <span class="app-footer-meta">All Rights Reserved</span>
-                </div>
-            </footer>
         </div>
     </div>
 

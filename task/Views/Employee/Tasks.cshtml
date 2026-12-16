@@ -12,14 +12,14 @@
 
 <style>
     .tasks-header {
-        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        background: var(--banner-bg);
         border-radius: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--banner-border);
         border-left: 6px solid var(--gbg-red);
-        color: #fff;
+        color: var(--banner-text);
         position: relative;
         overflow: hidden;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-sm);
         padding: 24px 28px;
         margin-bottom: 24px;
     }
@@ -31,7 +31,7 @@
         right: -10%;
         width: 280px;
         height: 280px;
-        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
@@ -40,8 +40,8 @@
         height: 80px;
         border-radius: 50%;
         object-fit: cover;
-        border: 3px solid rgba(255, 255, 255, 0.22);
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        border: 3px solid var(--border-strong);
+        box-shadow: var(--shadow-sm);
     }
 
     .premium-table-card {
@@ -61,12 +61,9 @@
     }
 
     .premium-table thead {
-        background: #18181b;
-        color: #fff;
-    }
-
-    body.dark-mode .premium-table thead {
-        background: #111114;
+        background-color: var(--table-head-bg);
+        color: var(--table-head-text);
+        border-bottom: 1px solid var(--table-head-border);
     }
 
     .premium-table th {
@@ -213,7 +210,7 @@
                      alt="Employee"
                      onerror="this.src='/Files/Images/DefaultEmployee.jpg'" />
                 <div>
-                    <p class="mb-0 text-white-50 small text-uppercase fw-semibold letter-spacing-1">Tasks for</p>
+                    <p class="mb-0 small text-uppercase fw-semibold letter-spacing-1" style="color: var(--banner-subtext);">Tasks for</p>
                     <h2 class="fw-bold mb-1">@firstTask.Employee?.FullName</h2>
                     <span class="gbg-banner-chip">
                         <i class="bi bi-list-task"></i>
@@ -248,7 +245,7 @@
                                         <span class="task-id-chip">#@item.AssignTaskId</span>
                                     </td>
                                     <td>
-                                        <span class="fw-semibold text-dark">@item.Title</span>
+                                        <span class="fw-semibold" style="color: var(--text-primary);">@item.Title</span>
                                     </td>
                                     <td style="max-width:240px;">
                                         <span class="field-display" style="max-height:70px;overflow:auto;display:block;">

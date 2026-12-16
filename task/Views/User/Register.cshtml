@@ -11,8 +11,6 @@
             <div class="logo-backdrop-glow"></div>
             <div class="logo-side-content">
                 <img src="~/Files/Images/logo-footer-1 (1).png" alt="Company Logo" class="logo-img-split" onerror="this.src='/Files/Images/logo-footer-1 (1).png'" />
-                <h2 class="branding-title">GBG</h2>
-                <p class="branding-text">Task & Employee Management Portal</p>
                 <div class="branding-badges">
                     <span class="badge-item"><i class="bi bi-people-fill"></i> Admins, Managers & Employees</span>
                     <span class="badge-item"><i class="bi bi-calendar-check-fill"></i> Task Assignment & Tracking</span>
@@ -80,7 +78,7 @@
                         </div>
                         <div class="role-helper-note">
                             <i class="bi bi-info-circle"></i>
-                            <span id="roleHelperText">Your email address must end with <strong>@@Employee</strong> (e.g., <span class="text-white-50">john@@Employee.com</span>)</span>
+                            <span id="roleHelperText">Your email address must end with <strong>@@Employee</strong> (e.g., <span class="text-muted">john@@Employee.com</span>)</span>
                         </div>
                     </div>
 
@@ -170,14 +168,14 @@
                     roleManager.classList.remove("active");
                     roleManager.setAttribute("aria-pressed", "false");
                     emailInput.placeholder = "username@@Employee.com";
-                    roleHelperText.innerHTML = "Your email address must end with <strong>@@Employee</strong> (e.g., <span class='text-white-50'>john@@Employee.com</span>)";
+                    roleHelperText.innerHTML = "Your email address must end with <strong>@@Employee</strong> (e.g., <span class='text-muted'>john@@Employee.com</span>)";
                 } else {
                     roleManager.classList.add("active");
                     roleManager.setAttribute("aria-pressed", "true");
                     roleEmployee.classList.remove("active");
                     roleEmployee.setAttribute("aria-pressed", "false");
                     emailInput.placeholder = "username@@Manager.com";
-                    roleHelperText.innerHTML = "Your email address must end with <strong>@@Manager</strong> (e.g., <span class='text-white-50'>manager@@Manager.com</span>)";
+                    roleHelperText.innerHTML = "Your email address must end with <strong>@@Manager</strong> (e.g., <span class='text-muted'>manager@@Manager.com</span>)";
                 }
                 
                 // Hide validation alerts on change

@@ -5,33 +5,24 @@
     var currentUrl = NavContext.GetCurrentLocalUrl(Context.Request, User);
 }
 
-<!-- Embedded Scoped Styling for jaw-dropping Manager Dashboard UI -->
+<!-- Scoped Layout Styling aligned with GBG Global Design Tokens -->
 <style>
-    :root {
-        --brand-red: #D4212D;
-        --brand-dark: #5A5A5B;
-        --card-bg-light: #ffffff;
-        --card-bg-dark: #1e1e1e;
-        --text-color-light: #2b2b2b;
-        --text-color-dark: #f0f0f0;
-    }
-
     /* Dashboard Cards */
     .dashboard-header-card {
-        background: linear-gradient(135deg, #1f1f1f 0%, #2b2b2b 100%);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-left: 6px solid var(--brand-red);
-        color: #ffffff;
+        background: var(--banner-bg);
+        border: 1px solid var(--banner-border);
+        border-left: 6px solid var(--gbg-red);
+        color: var(--banner-text);
         position: relative;
         overflow: hidden;
         border-radius: 16px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
-    
+
     .dashboard-header-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 12px 35px rgba(212, 33, 45, 0.15);
+        box-shadow: var(--shadow-md);
     }
 
     .dashboard-header-card::after {
@@ -41,158 +32,135 @@
         right: -30%;
         width: 300px;
         height: 300px;
-        background: radial-gradient(circle, rgba(212, 33, 45, 0.15) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
     .stat-card {
-        background: var(--card-bg-light);
-        border: 1px solid rgba(0, 0, 0, 0.05);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
         border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    body.dark-mode .stat-card {
-        background: var(--card-bg-dark);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: var(--shadow-xs);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
     .stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-sm);
     }
 
-    /* Premium Progress Bar */
+    /* Progress Bar */
     .custom-progress {
         height: 12px;
         border-radius: 6px;
-        background-color: rgba(0, 0, 0, 0.05);
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
         overflow: hidden;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
-    }
-
-    body.dark-mode .custom-progress {
-        background-color: rgba(255, 255, 255, 0.08);
     }
 
     .custom-progress-bar {
-        background: linear-gradient(90deg, var(--brand-red) 0%, #ff4d5a 100%);
+        height: 100%;
+        background: linear-gradient(90deg, var(--gbg-red) 0%, #ef4444 100%);
         border-radius: 6px;
-        box-shadow: 0 2px 5px rgba(212, 33, 45, 0.3);
-        transition: width 1s ease-in-out;
+        transition: width 0.8s ease-in-out;
     }
 
-    /* Modern Table Design */
+    /* Table Card */
     .premium-table-card {
-        background: var(--card-bg-light);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
         border-radius: 16px;
-        border: 1px solid rgba(0, 0, 0, 0.05);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-xs);
         overflow: hidden;
     }
 
-    body.dark-mode .premium-table-card {
-        background: var(--card-bg-dark);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+    .premium-table {
+        color: var(--text-primary);
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text-primary);
+        --bs-table-hover-bg: var(--bg-hover);
+        --bs-table-hover-color: var(--text-primary);
     }
 
     .premium-table thead {
-        background: #1f1f1f;
-        color: #ffffff;
-    }
-
-    body.dark-mode .premium-table thead {
-        background: #121212;
+        background-color: var(--table-head-bg);
+        color: var(--table-head-text);
+        border-bottom: 1px solid var(--table-head-border);
     }
 
     .premium-table th {
         font-weight: 600;
-        letter-spacing: 0.5px;
-        padding: 16px;
+        letter-spacing: 0.4px;
+        padding: 14px 16px;
         border: none;
+        font-size: 0.82rem;
+        text-transform: uppercase;
     }
 
     .premium-table td {
-        padding: 16px;
+        padding: 14px 16px;
         vertical-align: middle;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
-    }
-
-    body.dark-mode .premium-table td {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
     }
 
     .premium-table tr:last-child td {
         border-bottom: none;
     }
 
-    .premium-table tr {
-        transition: background-color 0.2s ease;
-    }
-
     .premium-table tbody tr:hover {
-        background-color: rgba(212, 33, 45, 0.02) !important;
-    }
-
-    body.dark-mode .premium-table tbody tr:hover {
-        background-color: rgba(255, 255, 255, 0.02) !important;
+        background-color: var(--bg-hover);
     }
 
     /* Avatars */
     .avatar-border {
-        border: 3px solid rgba(255, 255, 255, 0.8);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        border: 3px solid var(--border-strong);
+        box-shadow: var(--shadow-sm);
     }
 
     /* Buttons */
     .btn-brand-primary {
-        background-color: var(--brand-red);
+        background-color: var(--gbg-red);
         color: #ffffff;
         border: none;
         border-radius: 8px;
         font-weight: 600;
         padding: 8px 16px;
-        transition: all 0.2s ease;
-        box-shadow: 0 4px 12px rgba(212, 33, 45, 0.2);
+        transition: background-color var(--transition-fast), transform var(--transition-fast);
     }
 
     .btn-brand-primary:hover {
-        background-color: #b01822;
+        background-color: var(--gbg-red-hover);
         color: #ffffff;
         transform: translateY(-1px);
-        box-shadow: 0 6px 15px rgba(212, 33, 45, 0.3);
     }
 
     .btn-brand-secondary {
-        background-color: var(--brand-dark);
-        color: #ffffff;
-        border: none;
+        background-color: var(--bg-subtle);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
         border-radius: 8px;
         font-weight: 600;
         padding: 8px 16px;
-        transition: all 0.2s ease;
+        transition: background-color var(--transition-fast), transform var(--transition-fast);
     }
 
     .btn-brand-secondary:hover {
-        background-color: #474748;
-        color: #ffffff;
+        background-color: var(--bg-hover);
+        color: var(--text-primary);
         transform: translateY(-1px);
     }
 
     /* Badges */
     .badge-premium-red {
-        background-color: rgba(212, 33, 45, 0.1) !important;
-        color: var(--brand-red) !important;
+        background-color: var(--banner-icon-bg);
+        color: var(--banner-icon-color);
         font-weight: 600;
-        border: 1px solid rgba(212, 33, 45, 0.2);
-        padding: 6px 12px;
+        border: 1px solid var(--banner-icon-border);
+        padding: 5px 12px;
         border-radius: 30px;
-    }
-
-    body.dark-mode .badge-premium-red {
-        background-color: rgba(212, 33, 45, 0.2) !important;
-        color: #ff525e !important;
     }
 
     /* Info items */
@@ -208,17 +176,14 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        background-color: rgba(212, 33, 45, 0.08);
-        color: var(--brand-red);
+        background-color: var(--gbg-red-soft);
+        color: var(--gbg-red-text);
+        border: 1px solid var(--gbg-red-border);
         display: flex;
         align-items: center;
         justify-content: center;
         margin-right: 12px;
-        font-size: 1.1rem;
-    }
-    body.dark-mode .info-icon {
-        background-color: rgba(255, 255, 255, 0.08);
-        color: #ff525e;
+        font-size: 1.05rem;
     }
 </style>
 
@@ -242,8 +207,8 @@
                             <h2 class="fw-bold mb-0">@Model.FullName</h2>
                             <span class="badge badge-premium-red"><i class="bi bi-briefcase-fill me-1"></i> Manager</span>
                         </div>
-                        <p class="text-white-50 mb-0"><i class="bi bi-hash me-1"></i> Manager ID: <strong>@Model.EmployeeId</strong></p>
-                        <p class="text-white-50 mb-0 mt-1"><i class="bi bi-envelope-fill me-1"></i> @(Model.User?.Email ?? "No Email")</p>
+                        <p class="mb-0" style="color: var(--banner-subtext);"><i class="bi bi-hash me-1"></i> Manager ID: <strong>@Model.EmployeeId</strong></p>
+                        <p class="mb-0 mt-1" style="color: var(--banner-subtext);"><i class="bi bi-envelope-fill me-1"></i> @(Model.User?.Email ?? "No Email")</p>
                     </div>
                 </div>
             </div>
@@ -286,21 +251,21 @@
 
                         <div class="row g-3 text-center mt-2">
                             <div class="col-6 col-sm-4">
-                                <div class="p-2 border rounded bg-light-subtle">
+                                <div class="gbg-kpi-box">
                                     <div class="small text-muted">Total Tasks</div>
                                     <div class="fs-5 fw-bold">@totalTasks</div>
                                 </div>
                             </div>
                             <div class="col-6 col-sm-4">
-                                <div class="p-2 border rounded bg-light-subtle">
-                                    <div class="small text-muted">Completed</div>
-                                    <div class="fs-5 fw-bold text-success">@completedTasks</div>
+                                <div class="gbg-kpi-box gbg-kpi-box-success">
+                                    <div class="small">Completed</div>
+                                    <div class="fs-5 fw-bold">@completedTasks</div>
                                 </div>
                             </div>
                             <div class="col-12 col-sm-4">
-                                <div class="p-2 border rounded bg-light-subtle">
-                                    <div class="small text-muted">Pending</div>
-                                    <div class="fs-5 fw-bold text-warning">@pendingTasks</div>
+                                <div class="gbg-kpi-box gbg-kpi-box-warning">
+                                    <div class="small">Pending</div>
+                                    <div class="fs-5 fw-bold">@pendingTasks</div>
                                 </div>
                             </div>
                         </div>
@@ -409,7 +374,7 @@
                                         <td>@emp.User?.Email</td>
                                         
                                         <td>
-                                            <span class="badge bg-light text-dark border">
+                                            <span class="admin-chip admin-chip-neutral">
                                                 @(emp.Department?.DepartmentName ?? "Not Assigned")
                                             </span>
                                         </td>

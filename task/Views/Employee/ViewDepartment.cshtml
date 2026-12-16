@@ -18,12 +18,12 @@
     }
 
     .dept-card-header {
-        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        background: var(--banner-bg);
         padding: 28px 32px;
-        color: #fff;
+        color: var(--banner-text);
         position: relative;
         overflow: hidden;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid var(--banner-border);
         border-left: 6px solid var(--gbg-red);
     }
 
@@ -32,17 +32,17 @@
         position: absolute;
         top: -40%; right: -10%;
         width: 250px; height: 250px;
-        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
     .dept-icon {
         width: 64px; height: 64px;
-        background: rgba(212, 33, 47, 0.16);
-        border: 1px solid rgba(212, 33, 47, 0.35);
+        background: var(--banner-icon-bg);
+        border: 1px solid var(--banner-icon-border);
         border-radius: 16px;
         display: flex; align-items: center; justify-content: center;
-        font-size: 1.8rem; color: #fca5a5;
+        font-size: 1.8rem; color: var(--banner-icon-color);
         flex-shrink: 0;
     }
 
@@ -107,7 +107,7 @@
                             <i class="bi bi-building"></i>
                         </div>
                         <div>
-                            <p class="text-white-50 small mb-0 text-uppercase fw-semibold">Department Details</p>
+                            <p class="small mb-0 text-uppercase fw-semibold" style="color: var(--banner-subtext);">Department Details</p>
                             <h3 class="fw-bold mb-0">@Model.DepartmentName</h3>
                         </div>
                     </div>

@@ -5,16 +5,16 @@
 }
 
 <style>
-    /* Header Banner (GBG Red / Charcoal / White) */
+    /* Header Banner (Theme-Aware GBG Tokens) */
     .emp-header-banner {
-        background: linear-gradient(135deg, #18181b 0%, #26262b 100%);
+        background: var(--banner-bg);
         border-radius: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--banner-border);
         border-left: 6px solid var(--gbg-red);
-        color: #fff;
+        color: var(--banner-text);
         position: relative;
         overflow: hidden;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-sm);
         padding: 28px 32px;
         margin-bottom: 28px;
     }
@@ -26,14 +26,14 @@
         right: -10%;
         width: 320px;
         height: 320px;
-        background: radial-gradient(circle, rgba(212, 33, 47, 0.16) 0%, transparent 70%);
+        background: var(--banner-glow);
         pointer-events: none;
     }
 
     /* Stat mini-cards */
     .mini-stat {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: var(--banner-stat-bg);
+        border: 1px solid var(--banner-stat-border);
         border-radius: 12px;
         padding: 12px 20px;
         text-align: center;
@@ -87,12 +87,9 @@
     }
 
     .premium-table thead {
-        background: #18181b;
-        color: #fff;
-    }
-
-    body.dark-mode .premium-table thead {
-        background: #111114;
+        background-color: var(--table-head-bg);
+        color: var(--table-head-text);
+        border-bottom: 1px solid var(--table-head-border);
     }
 
     .premium-table th {
@@ -340,17 +337,17 @@
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div>
                 <h2 class="fw-bold mb-1">
-                    <i class="bi bi-people-fill me-2" style="color:#fca5a5;"></i>Employees
+                    <i class="bi bi-people-fill me-2" style="color: var(--banner-icon-color);"></i>Employees
                 </h2>
-                <p class="mb-0 text-white-50 small">Manage all employees, their tasks, departments and information.</p>
+                <p class="mb-0 small" style="color: var(--banner-subtext);">Manage all employees, their tasks, departments and information.</p>
             </div>
             <div class="d-flex gap-3 flex-wrap">
                 <div class="mini-stat">
-                    <div class="small text-white-50">Total</div>
+                    <div class="small" style="color: var(--banner-subtext);">Total</div>
                     <div class="fw-bold fs-5">@Model.Count()</div>
                 </div>
                 <div class="mini-stat">
-                    <div class="small text-white-50">Tasks Assigned</div>
+                    <div class="small" style="color: var(--banner-subtext);">Tasks Assigned</div>
                     <div class="fw-bold fs-5">@Model.Sum(e => e.AssignedTasks?.Count ?? 0)</div>
                 </div>
             </div>
@@ -361,7 +358,7 @@
     <div class="search-wrapper">
         <form method="get" class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
             <div class="input-group" style="max-width:300px;">
-                <span class="input-group-text border-end-0 bg-white border" style="border-radius:10px 0 0 10px;">
+                <span class="input-group-text border-end-0 border" style="border-radius:10px 0 0 10px; background-color: var(--bg-subtle); border-color: var(--border-strong) !important;">
                     <i class="bi bi-search text-muted"></i>
                 </span>
                 <input type="number" name="searchId"
