@@ -206,6 +206,9 @@ namespace BLL.Services
                     emp.ImagePath = existingEmployee.ImagePath;
                 }
 
+                emp.UserId = existingEmployee.UserId;
+                emp.IsManager = existingEmployee.IsManager;
+
                 _unitOfWork.Employees.UpdateEmployee(emp);
                 var result = _unitOfWork.Complete();
 
